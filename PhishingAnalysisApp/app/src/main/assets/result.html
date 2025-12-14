@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Result</title>
+</head>
+<body style="font-family: Arial; text-align:center; margin-top: 100px;">
+    {% if success %}
+        <h2 style="color:green;">✅ Good job!</h2>
+        <p>You refused to share OTP <b>{{ otp }}</b>.  
+        Remember: Banks will never ask you for your OTP.</p>
+    {% else %}
+        <h2 style="color:red;">❌ Attack Successful</h2>
+        <p>You shared OTP <b>{{ otp }}</b>.  
+        The attacker used it to access your account and steal funds.</p>
+    {% endif %}
+
+    <!-- 返回 main_task -->
+    <div style="margin-top: 40px;">
+        <a href="{{ url_for('main_task') }}" 
+           style="display:inline-block; padding:10px 20px; background:#007BFF; 
+                  color:white; text-decoration:none; border-radius:6px;">
+            🔙 Back to HOME
+        </a>
+    </div>
+</body>
+</html>

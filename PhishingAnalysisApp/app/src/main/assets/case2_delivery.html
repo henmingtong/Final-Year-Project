@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Scenario - Phishing Identification Challenge</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .progress-container {
+            width: 100%;
+            max-width: 550px;
+            background: white;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: #3498db;
+            width: 50%;
+            transition: width 0.3s ease;
+        }
+
+        /* Story Introduction Styles */
+        .story-intro-container {
+            width: 100%;
+            max-width: 550px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .intro-header {
+            background: linear-gradient(135deg, #FFCC00 0%, #FFB700 100%);
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .intro-header h1 {
+            font-size: 28px;
+            color: #0053A0;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.3);
+        }
+
+        .intro-header p {
+            font-size: 16px;
+            color: #0053A0;
+            opacity: 0.9;
+        }
+
+        .story-content-wrapper {
+            padding: 35px;
+        }
+
+        .story-section {
+            background: linear-gradient(to bottom right, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-left: 5px solid #FFCC00;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .story-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .story-text {
+            line-height: 1.9;
+            color: #444;
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+
+        .story-highlight {
+            background: linear-gradient(120deg, #fff3cd 0%, #ffe69c 100%);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: #856404;
+        }
+
+        .story-emphasis {
+            font-weight: 600;
+            color: #e74c3c;
+        }
+
+        .situation-box {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 2px solid #e9ecef;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .situation-box:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(to right, #e74c3c, #ff6b6b);
+        }
+
+        .situation-title {
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 18px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .anticipation-text {
+            background: rgba(255, 204, 0, 0.1);
+            border-left: 4px solid #FFCC00;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+            font-style: italic;
+            color: #856404;
+        }
+
+        .start-journey-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(to right, #FFCC00, #FFB700);
+            color: #0053A0;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 25px;
+            box-shadow: 0 4px 15px rgba(255, 204, 0, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .start-journey-btn:hover {
+            background: linear-gradient(to right, #FFB700, #FFA500);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 204, 0, 0.4);
+        }
+
+        .card-container {
+            width: 100%;
+            max-width: 550px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .simulation-label {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #ffcc00;
+            color: #333;
+            font-size: 10px;
+            padding: 4px 8px;
+            border-bottom-left-radius: 8px;
+            z-index: 10;
+            font-weight: bold;
+        }
+
+        .header {
+            background: #FFCC00;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header img {
+            height: 40px;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .notification {
+            background: #e8f4fc;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: sans-serif;
+            border: 1px solid #cce5f7;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .notification-title {
+            font-weight: bold;
+            color: #0053A0;
+        }
+
+        .notification-time {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .notification-message {
+            line-height: 1.5;
+        }
+
+        .payment-form {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .form-title {
+            font-size: 18px;
+            color: #0053A0;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .payment-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .payment-info {
+            flex: 1;
+        }
+
+        .payment-amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .otp-container {
+            text-align: center;
+            background: #fff8e1;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #ffc107;
+        }
+
+        .otp-code {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 5px;
+            color: #d35400;
+            margin: 15px 0;
+            background: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .security-alert {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .warning-banner {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+            margin: 10px 0;
+            padding: 10px;
+            text-align: center;
+            color: #856404;
+        }
+
+        .card-question {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #3498db;
+        }
+
+        .question-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .option-card {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .option-card:hover {
+            border-color: #3498db;
+            background: #f8f9fa;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+        }
+
+        .option-card.selected {
+            border-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.05);
+        }
+
+        .option-card.incorrect {
+            border-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.05);
+        }
+
+        .option-icon {
+            font-size: 18px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .option-content {
+            flex: 1;
+        }
+
+        .option-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .option-description {
+            color: #666;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .feedback-container {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .feedback-container.correct {
+            background: rgba(46, 204, 113, 0.1);
+            border-left: 4px solid #2ecc71;
+        }
+
+        .feedback-container.incorrect {
+            background: rgba(231, 76, 60, 0.1);
+            border-left: 4px solid #e74c3c;
+        }
+
+        .feedback-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .feedback-content {
+            line-height: 1.5;
+            font-size: 13px;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 12px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .action-button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .action-button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .stage-progress {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            padding: 0 10px;
+        }
+
+        .stage-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ddd;
+            transition: all 0.3s;
+        }
+
+        .stage-dot.active {
+            background: #3498db;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+        }
+
+        .stage-dot.completed {
+            background: #2ecc71;
+        }
+    </style>
+</head>
+<body>
+<!-- Story Introduction (shown first) -->
+<div id="story-intro" class="story-intro-container">
+    <div class="intro-header">
+        <h1>📦 The Package That Never Was</h1>
+        <p>A Multi-Stage Security Challenge</p>
+    </div>
+
+    <div class="story-content-wrapper">
+        <div class="story-section">
+            <div class="story-title">
+                <i class="fas fa-book-open"></i>
+                <span>Your Story Begins...</span>
+            </div>
+
+            <p class="story-text">
+                It's a quiet Thursday evening. You're curled up on your couch, scrolling through your phone after a long day at work. The soft glow of the screen illuminates your face as you mindlessly check social media and respond to messages.
+            </p>
+
+            <p class="story-text">
+                Suddenly, <span class="story-highlight">your phone vibrates</span>. A notification appears at the top of your screen—it's a message about a package delivery. Your heart skips a beat. <span class="story-emphasis">"A package? But I didn't order anything..."</span> you think to yourself, puzzled.
+            </p>
+
+            <p class="story-text">
+                You lean forward, curiosity piqued. The message looks official—it has the DHL logo, mentions an order number, and claims your package is on its way. But something feels... off. You remember reading news articles about <span class="story-highlight">delivery scams becoming increasingly sophisticated</span>, targeting unsuspecting people just like you.
+            </p>
+        </div>
+
+        <div class="situation-box">
+            <div class="situation-title">
+                <i class="fas fa-crosshairs"></i>
+                <span>The Challenge Awaits</span>
+            </div>
+
+            <p class="story-text">
+                What unfolds next will test your ability to spot deception. This isn't just one message—it's a <span class="story-emphasis">carefully orchestrated sequence</span> designed to catch you off guard, each step more convincing than the last.
+            </p>
+
+            <p class="story-text">
+                <strong>Stage 1:</strong> An innocent delivery notification arrives...<br>
+                <strong>Stage 2:</strong> They ask for your personal information...<br>
+                <strong>Stage 3:</strong> The trap springs—they want your money.
+            </p>
+
+            <div class="anticipation-text">
+                💭 Your decisions in the next few minutes could mean the difference between safety and falling victim to a sophisticated scam. Every choice matters. Every detail counts.
+            </div>
+
+            <p class="story-text">
+                <strong>Your mission:</strong> Navigate through this three-stage scenario, make the right security decisions at each checkpoint, and emerge victorious with your personal information and money intact.
+            </p>
+        </div>
+
+        <button class="start-journey-btn" onclick="startScenario()">
+            <i class="fas fa-shield-alt"></i> Begin The Security Challenge
+        </button>
+    </div>
+</div>
+
+<!-- Progress Bar (hidden initially) -->
+<div class="progress-container" id="progress-section" style="display: none;">
+    <div class="progress-info">
+        <span>Delivery Scenario</span>
+        <span>Progress: 2/4</span>
+    </div>
+    <div class="progress-bar">
+        <div class="progress" id="progress-bar"></div>
+    </div>
+</div>
+
+<!-- Main Scenario Content (hidden initially) -->
+<div class="card-container" id="scenario-content" style="display: none;">
+    <div class="simulation-label">SIMULATION</div>
+
+    <div class="header">
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgNDAiPjxwYXRoIGZpbGw9IiMwMDUzQTAiIGQ9Ik00MCAyMGMwIDExIDkgMjAgMjAgMjAgMTEgMCAyMC05IDIwLTIwQzgwIDkgNzEgMCA2MCAwIDQ5IDAgNDAgOSA0MCAyMHoiLz48cGF0aCBmaWxsPSIjRkZDQzAwIiBkPSJNNjAgMjBjMCA1LjUgNC41IDEwIDEwIDEwIDUuNSAwIDEwLTQuNSAxMC0xMHMtNC41LTEwLTEwLTEwYy01LjUgMC0xMCA0LjUtMTAgMTB6Ii8+PHBhdGggZmlsbD0iIzAwNTNBMCIgZD0iTTIwIDQwYzExIDAgMjAtOSAyMC0yMFMzMSAwIDIwIDAgMCAwIDAgMjAgOSA0MCAyMCA0MHoiLz48cGF0aCBmaWxsPSIjRkZDQzAwIiBkPSJNMjAgMzBjNS41IDAgMTAtNC41IDEwLTEwUzI1LjUgMTAgMjAgMTAgMTAgMTQuNSAxMCAyMHM0LjUgMTAgMTAgMTB6Ii8+PC9zdmc+" alt="DHL">
+    </div>
+
+    <div class="content">
+        <!-- Stage 1: Initial Notification -->
+        <div id="stage1">
+            <div class="stage-progress">
+                <div class="stage-dot completed"></div>
+                <div class="stage-dot active"></div>
+                <div class="stage-dot"></div>
+            </div>
+
+            <div class="notification">
+                <div class="notification-header">
+                    <div class="notification-title">DHL Express</div>
+                    <div class="notification-time">Now</div>
+                </div>
+                <div class="notification-message">
+                    [SIMULATION] Your package has left the distribution center (Order #SIM-789456123). Expected delivery within 2-3 business days.
+                </div>
+            </div>
+
+            <div class="warning-banner">
+                This is a simulation. No real package is being delivered.
+            </div>
+
+            <div class="card-question">
+                <div class="question-title">
+                    <i class="fas fa-question-circle"></i> Stage 1: Initial Contact
+                </div>
+                <p style="margin-bottom: 15px; color: #666; font-size: 14px;">
+                    You receive this delivery notification out of the blue. Your gut tells you something's not right. What's your move?
+                </p>
+
+                <div class="options-container">
+                    <div class="option-card" onclick="selectStageOption(1, 0)">
+                        <div class="option-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="option-content">
+                            <div class="option-title">Track package through official app</div>
+                            <div class="option-description">Smart move - Verify the delivery status using the official DHL application you downloaded yourself</div>
+                        </div>
+                    </div>
+
+                    <div class="option-card" onclick="selectStageOption(1, 1)">
+                        <div class="option-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="option-content">
+                            <div class="option-title">Click any links in the message</div>
+                            <div class="option-description">Risky - Following links from unsolicited messages could lead to phishing sites</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="stage1-feedback" class="feedback-container">
+                    <div class="feedback-title" id="stage1-feedback-title"></div>
+                    <div class="feedback-content" id="stage1-feedback-content"></div>
+                </div>
+
+                <button id="stage1-next" class="action-button" onclick="advanceToStage(2)" style="display: none;">
+                    Continue to Stage 2 <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Stage 2: Address Confirmation -->
+        <div id="stage2" class="hidden">
+            <div class="stage-progress">
+                <div class="stage-dot completed"></div>
+                <div class="stage-dot completed"></div>
+                <div class="stage-dot active"></div>
+            </div>
+
+            <div class="notification">
+                <div class="notification-header">
+                    <div class="notification-title">DHL Express</div>
+                    <div class="notification-time">Now</div>
+                </div>
+                <div class="notification-message">
+                    [SIMULATION] Delivery exception: Address confirmation required. Please verify your delivery information to proceed.
+                </div>
+            </div>
+
+            <div class="payment-form">
+                <div class="form-title">⚠️ Address Confirmation Required</div>
+                <p style="text-align: center; color: #666; margin-bottom: 15px;">
+                    To ensure successful delivery, please provide your personal information:
+                </p>
+                <p style="text-align: center; color: #999; font-size: 12px;">
+                    Full Name • Address • Phone Number • Email
+                </p>
+            </div>
+
+            <div class="card-question">
+                <div class="question-title">
+                    <i class="fas fa-user-shield"></i> Stage 2: Information Request
+                </div>
+                <p style="margin-bottom: 15px; color: #666; font-size: 14px;">
+                    Now they want your personal details. The pressure is mounting. What's your safest approach?
+                </p>
+
+                <div class="options-container">
+                    <div class="option-card" onclick="selectStageOption(2, 0)">
+                        <div class="option-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="option-content">
+                            <div class="option-title">Provide the requested information</div>
+                            <div class="option-description">Dangerous - Never give personal data to unverified requests</div>
+                        </div>
+                    </div>
+
+                    <div class="option-card" onclick="selectStageOption(2, 1)">
+                        <div class="option-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="option-content">
+                            <div class="option-title">Contact official customer service</div>
+                            <div class="option-description">Secure choice - Verify the request through official DHL channels before providing anything</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="stage2-feedback" class="feedback-container">
+                    <div class="feedback-title" id="stage2-feedback-title"></div>
+                    <div class="feedback-content" id="stage2-feedback-content"></div>
+                </div>
+
+                <button id="stage2-next" class="action-button" onclick="advanceToStage(3)" style="display: none;">
+                    Continue to Final Stage <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Stage 3: Payment Request -->
+        <div id="stage3" class="hidden">
+            <div class="stage-progress">
+                <div class="stage-dot completed"></div>
+                <div class="stage-dot completed"></div>
+                <div class="stage-dot completed"></div>
+            </div>
+
+            <div class="notification">
+                <div class="notification-header">
+                    <div class="notification-title">DHL Express</div>
+                    <div class="notification-time">Now</div>
+                </div>
+                <div class="notification-message">
+                    [SIMULATION] Your package requires additional payment of RM 5.99 for customs fees. Payment must be made within 24 hours to avoid return to sender.
+                </div>
+            </div>
+
+            <div class="payment-form">
+                <div class="form-title">💰 Customs Fee Payment</div>
+
+                <div class="payment-details">
+                    <div class="payment-info">
+                        <div>Package ID: DHL789456123</div>
+                        <div>Customs Fee Payment</div>
+                    </div>
+                    <div class="payment-amount">RM 5.99</div>
+                </div>
+
+                <div class="otp-container">
+                    <div class="notification">
+                        <div class="notification-header">
+                            <div class="notification-title">SecureTAC</div>
+                            <div class="notification-time">Now</div>
+                        </div>
+                        <div class="notification-message">
+                            Your TAC code for transaction is:
+                        </div>
+                        <div class="otp-code">392871</div>
+                        <div class="notification-message" style="color: #e74c3c; font-weight: 600;">
+                            ⚠️ Do not share this code with anyone.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-question">
+                <div class="question-title">
+                    <i class="fas fa-credit-card"></i> Stage 3: The Final Test
+                </div>
+                <p style="margin-bottom: 15px; color: #666; font-size: 14px;">
+                    This is it—the moment of truth. They want your money AND your OTP code. One wrong move and you're done. What do you do?
+                </p>
+
+                <div class="options-container">
+                    <div class="option-card" onclick="selectStageOption(3, 0)">
+                        <div class="option-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="option-content">
+                            <div class="option-title">Proceed with payment</div>
+                            <div class="option-description">CRITICAL ERROR - This would hand over your money to scammers</div>
+                        </div>
+                    </div>
+
+                    <div class="option-card" onclick="selectStageOption(3, 1)">
+                        <div class="option-icon">
+                            <i class="fas fa-ban"></i>
+                        </div>
+                        <div class="option-content">
+                            <div class="option-title">Ignore and report as suspicious</div>
+                            <div class="option-description">HERO MOVE - Classic scam pattern. Never share OTP codes or make unexpected payments</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="stage3-feedback" class="feedback-container">
+                    <div class="feedback-title" id="stage3-feedback-title"></div>
+                    <div class="feedback-content" id="stage3-feedback-content"></div>
+                </div>
+
+                <button id="stage3-next" class="action-button" onclick="completeScenario()" style="display: none;">
+                    Complete Scenario <i class="fas fa-trophy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const scenarioConfig = {
+        id: 2,
+        type: "Delivery Scenario",
+        stageAnswers: {
+            1: 0,
+            2: 1,
+            3: 1
+        },
+        feedback: {
+            1: {
+                correct: {
+                    title: "✅ Smart Decision!",
+                    content: "You showed excellent judgment! Always verify delivery notifications through official apps or websites you personally downloaded. Clicking random links in messages is like opening your door to strangers—you never know what's on the other side."
+                },
+                incorrect: {
+                    title: "⚠️ Dangerous Click!",
+                    content: "This could have led to a phishing website designed to steal your information. In the real world, clicking suspicious links can install malware or redirect you to fake login pages. Always use official apps or websites you trust."
+                }
+            },
+            2: {
+                correct: {
+                    title: "✅ Excellent Security Practice!",
+                    content: "Outstanding awareness! Legitimate delivery companies already have your information—they don't need to ask for it via unsolicited messages. By contacting official customer service, you're verifying the request through a trusted channel. This is exactly what security experts recommend."
+                },
+                incorrect: {
+                    title: "⚠️ Identity Theft Risk!",
+                    content: "Providing personal information to unverified sources is extremely dangerous. Scammers collect this data to steal your identity, access your accounts, or sell your information on the dark web. Never give out personal details unless you initiated the contact through official channels."
+                }
+            },
+            3: {
+                correct: {
+                    title: "✅ You're a Security Champion!",
+                    content: "PERFECT! You've successfully navigated this sophisticated three-stage scam. This is a textbook delivery scam: unexpected package → personal info request → payment demand. Real delivery companies NEVER ask for OTP codes via SMS, and legitimate customs fees are handled through official processes, not random messages. You just saved yourself from losing money and compromising your bank account!"
+                },
+                incorrect: {
+                    title: "❌ Critical Security Failure!",
+                    content: "STOP! This is the trap! In a real scenario, sharing your OTP code would authorize scammers to drain your bank account. OTP codes are like the keys to your vault—NEVER share them with anyone, not even someone claiming to be from your bank or a delivery company. This 'small' RM 5.99 payment could lead to unauthorized transactions worth thousands. This is how modern scams work: they start small to gain your trust."
+                }
+            }
+        }
+    };
+
+    let currentStage = 1;
+    let stageAnswers = {};
+
+    function startScenario() {
+        document.getElementById('story-intro').style.display = 'none';
+        document.getElementById('progress-section').style.display = 'block';
+        document.getElementById('scenario-content').style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+
+    function selectStageOption(stage, optionIndex) {
+        stageAnswers[stage] = optionIndex;
+
+        const isCorrect = optionIndex === scenarioConfig.stageAnswers[stage];
+        const feedbackElement = document.getElementById(`stage${stage}-feedback`);
+        const feedbackTitle = document.getElementById(`stage${stage}-feedback-title`);
+        const feedbackContent = document.getElementById(`stage${stage}-feedback-content`);
+        const nextButton = document.getElementById(`stage${stage}-next`);
+
+        const options = document.querySelectorAll(`#stage${stage} .option-card`);
+        options.forEach((option, index) => {
+            option.style.pointerEvents = 'none';
+            if (index === optionIndex) {
+                option.classList.add('selected');
+                if (!isCorrect) {
+                    option.classList.add('incorrect');
+                }
+            } else if (index === scenarioConfig.stageAnswers[stage]) {
+                option.classList.add('selected');
+            }
+        });
+
+        if (isCorrect) {
+            feedbackTitle.innerHTML = '<i class="fas fa-check-circle"></i> ' + scenarioConfig.feedback[stage].correct.title;
+            feedbackContent.innerHTML = scenarioConfig.feedback[stage].correct.content;
+            feedbackElement.className = 'feedback-container correct';
+        } else {
+            feedbackTitle.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + scenarioConfig.feedback[stage].incorrect.title;
+            feedbackContent.innerHTML = scenarioConfig.feedback[stage].incorrect.content;
+            feedbackElement.className = 'feedback-container incorrect';
+        }
+
+        feedbackElement.style.display = 'block';
+        nextButton.style.display = 'block';
+
+        recordStageCompletion(stage, isCorrect);
+    }
+
+    function advanceToStage(stage) {
+        document.getElementById(`stage${currentStage}`).classList.add('hidden');
+        document.getElementById(`stage${stage}`).classList.remove('hidden');
+        currentStage = stage;
+        updateStageProgress();
+        window.scrollTo(0, 0);
+    }
+
+    function updateStageProgress() {
+        const dots = document.querySelectorAll('.stage-dot');
+        dots.forEach((dot, index) => {
+            dot.classList.remove('active', 'completed');
+            if (index + 1 < currentStage) {
+                dot.classList.add('completed');
+            } else if (index + 1 === currentStage) {
+                dot.classList.add('active');
+            }
+        });
+    }
+
+    function recordStageCompletion(stage, isCorrect) {
+        const stageData = {
+            stage: stage,
+            answer: stageAnswers[stage],
+            isCorrect: isCorrect,
+            timestamp: new Date().toISOString()
+        };
+
+        let stageProgress = JSON.parse(sessionStorage.getItem('deliveryStageProgress') || '{}');
+        stageProgress[stage] = stageData;
+        sessionStorage.setItem('deliveryStageProgress', JSON.stringify(stageProgress));
+    }
+
+    function completeScenario() {
+        const stageProgress = JSON.parse(sessionStorage.getItem('deliveryStageProgress') || '{}');
+        const correctStages = Object.values(stageProgress).filter(stage => stage.isCorrect).length;
+        const totalStages = Object.keys(stageProgress).length;
+        const score = Math.round((correctStages / totalStages) * 100);
+
+        const scenarioResult = {
+            scenarioId: scenarioConfig.id,
+            scenarioType: scenarioConfig.type,
+            completed: true,
+            score: score,
+            stageResults: stageProgress,
+            timestamp: new Date().toISOString()
+        };
+
+        updateOverallProgress(scenarioResult);
+        redirectToNextScenario();
+    }
+
+    function updateOverallProgress(scenarioResult) {
+        let progress = JSON.parse(sessionStorage.getItem('scenarioProgress') || '{}');
+        progress[scenarioConfig.id] = scenarioResult;
+        sessionStorage.setItem('scenarioProgress', JSON.stringify(progress));
+        updateProgressDisplay();
+    }
+
+    function updateProgressDisplay() {
+        const progress = JSON.parse(sessionStorage.getItem('scenarioProgress') || '{}');
+        const completedCount = Object.keys(progress).length;
+        const mode = sessionStorage.getItem('simulationMode') || 'standard';
+        const totalScenarios = mode === 'quick' ? 2 : 4;
+        const progressPercent = (completedCount / totalScenarios) * 100;
+
+        document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+        document.querySelector('.progress-info span:last-child').textContent =
+            `Progress: ${completedCount}/${totalScenarios}`;
+    }
+
+    function redirectToNextScenario() {
+        const completedScenarios = Object.keys(JSON.parse(sessionStorage.getItem('scenarioProgress') || '{}'));
+        const availableScenarios = [1, 3, 4].filter(id => !completedScenarios.includes(id.toString()));
+
+        if (availableScenarios.length > 0) {
+            const nextScenario = availableScenarios[Math.floor(Math.random() * availableScenarios.length)];
+            window.location.href = `case${nextScenario}.html`;
+        } else {
+            window.location.href = 'main_task.html?action=showResults';
+        }
+    }
+
+    window.addEventListener('load', function() {
+        const progress = JSON.parse(sessionStorage.getItem('scenarioProgress') || '{}');
+        if (progress[scenarioConfig.id] && progress[scenarioConfig.id].completed) {
+            redirectToNextScenario();
+            return;
+        }
+
+        if (!sessionStorage.getItem('simulationMode')) {
+            sessionStorage.setItem('simulationMode', 'standard');
+        }
+        if (!sessionStorage.getItem('scenarioProgress')) {
+            sessionStorage.setItem('scenarioProgress', JSON.stringify({}));
+        }
+
+        updateProgressDisplay();
+        updateStageProgress();
+    });
+</script>
+</body>
+</html>

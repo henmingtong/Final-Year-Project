@@ -1,0 +1,163 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Simulation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eef2f3;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .container {
+            position: relative;
+            width: 1000px;
+            height: 700px;
+        }
+
+        /* 电话初始状态（缩小 & 黑屏） */
+        .phone {
+            position: absolute;
+            bottom: 50px;
+            right: -30px;
+            width: 120px;
+            height: 200px;
+            background: black;
+            border: 4px solid #333;
+            border-radius: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            cursor: pointer;
+            transition: all 0.5s ease;
+            overflow: hidden;
+        }
+        /* 点击后，展开成长一些（竖向） */
+        .phone.active {
+            overflow: auto;
+            width: 500px;
+            height: 500px; 
+            top: 10px;
+            left: 150px;
+            right: auto;
+            bottom: auto;
+            border-radius: 10px;
+            background: white;
+            z-index: 10;
+        }
+        
+        .phone iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: none;
+        }
+         
+        .phone.active iframe {
+            display: block;
+            margin-top: 0px; 
+        }
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+        .task-box {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        #task-text {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        #task-input {
+            padding: 8px;
+            font-size: 16px;
+            width: 80%;
+        }
+    </style>
+</head>
+
+<body style="padding-top: 60px;">
+    <div class="container" id="workspace">
+        <!-- 电话（点击可展开/收回） -->
+        <div class="phone" id="phone">
+            <iframe src="{{ url_for('main_task') }}"></iframe>
+        </div>
+
+        <!-- Cartoon Computer -->
+        <svg viewBox="0 0 800 600">
+            <rect x="100" y="50" width="600" height="400" rx="20" ry="20" fill="#ccc" stroke="#333" stroke-width="5"/>
+            <rect x="150" y="100" width="500" height="300" rx="10" ry="10" fill="#bdbdbdff"/>
+            <foreignObject x="150" y="100" width="500" height="300">
+                <div xmlns="http://www.w3.org/1999/xhtml" class="task-box">
+                    <div id="task-text">Loading task...</div>
+                    <input type="text" id="task-input" placeholder="Type here..." />
+                </div>
+            </foreignObject>
+            <rect x="300" y="450" width="200" height="20" fill="#666"/>
+            <rect x="250" y="470" width="300" height="30" fill="#999"/>
+        </svg>
+    </div>
+
+    <script>
+        const tasks = [
+            "Prepare the monthly report",
+            "Send email to marketing team",
+            "Review the client proposal",
+            "Update the sales database",
+            "Plan the weekly meeting"
+        ];
+
+        let currentTaskIndex = 0;
+        const taskTextEl = document.getElementById('task-text');
+        const taskInputEl = document.getElementById('task-input');
+
+        function showTask() {
+            taskTextEl.textContent = tasks[currentTaskIndex];
+            taskInputEl.value = '';
+        }
+
+        taskInputEl.addEventListener('input', () => {
+            if (taskInputEl.value.trim() === tasks[currentTaskIndex]) {
+                currentTaskIndex++;
+                if (currentTaskIndex < tasks.length) {
+                    showTask();
+                } else {
+                    taskTextEl.textContent = "All tasks completed!";
+                    taskInputEl.disabled = true;
+                }
+            }
+        });
+
+        showTask();
+
+        // 电话交互
+        const phone = document.getElementById('phone');
+        const workspace = document.getElementById('workspace');
+
+        phone.addEventListener('click', (e) => {
+            e.stopPropagation(); 
+            phone.classList.toggle('active');
+        });
+
+        // 点击空白处收回电话
+        workspace.addEventListener('click', () => {
+            if (phone.classList.contains('active')) {
+                phone.classList.remove('active');
+            }
+        });
+
+        // 避免点击电话时触发workspace收起
+        phone.addEventListener('click', (e) => e.stopPropagation());
+    </script>
+</body>
+</html>

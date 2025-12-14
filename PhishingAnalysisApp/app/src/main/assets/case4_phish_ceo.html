@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Assisted URL Security Training - Case4</title>
+    <style>
+        :root {
+            --primary-color: #0d4f9e;
+            --danger-color: #d9534f;
+            --warning-color: #f0ad4e;
+            --success-color: #28a745;
+            --info-color: #17a2b8;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --risk-high: #dc3545;
+            --risk-medium: #ffc107;
+            --risk-low: #28a745;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+            padding: 24px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0b3d7c;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            margin-left: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-info {
+            background: var(--info-color);
+            color: white;
+            margin-left: 10px;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+        }
+
+        .chat-container {
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 16px;
+            font-weight: 600;
+        }
+
+        .chat-messages {
+            height: 300px;
+            overflow-y: auto;
+            padding: 16px;
+            background: #f0f2f5;
+        }
+
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+        }
+
+        .message-ceo {
+            justify-content: flex-start;
+        }
+
+        .message-user {
+            justify-content: flex-end;
+        }
+
+        .message-system {
+            justify-content: center;
+        }
+
+        .bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+        }
+
+        .message-ceo .bubble {
+            background: #e1f5fe;
+            border-top-left-radius: 4px;
+        }
+
+        .message-user .bubble {
+            background: #f5f5f5;
+            border-top-right-radius: 4px;
+        }
+
+        .message-system .bubble {
+            background: #e8f5e9;
+            font-style: italic;
+        }
+
+        .url-options {
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .url-option {
+            padding: 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .url-option:hover {
+            background: #f9f9f9;
+        }
+
+        .url-option.selected {
+            background: #e3f2fd;
+        }
+
+        .url-option:last-child {
+            border-bottom: none;
+        }
+
+        .url-status {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-safe {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .status-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .ai-panel {
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 16px;
+            background: #f8f9fa;
+            display: none;
+        }
+
+        .ai-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .risk-score {
+            font-size: 24px;
+            font-weight: bold;
+            padding: 8px 16px;
+            border-radius: 6px;
+            color: white;
+        }
+
+        .risk-high {
+            background: var(--risk-high);
+        }
+
+        .risk-medium {
+            background: var(--risk-medium);
+            color: #333;
+        }
+
+        .risk-low {
+            background: var(--risk-low);
+        }
+
+        .risk-features {
+            margin: 16px 0;
+        }
+
+        .feature-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .decision-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .decision-btn {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .decision-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .decision-btn.continue {
+            border-color: var(--success-color);
+            color: var(--success-color);
+        }
+
+        .decision-btn.report {
+            border-color: var(--warning-color);
+            color: var(--warning-color);
+        }
+
+        .decision-btn.ignore {
+            border-color: #6c757d;
+            color: #6c757d;
+        }
+
+        .decision-btn.forward {
+            border-color: var(--info-color);
+            color: var(--info-color);
+        }
+
+        .decision-btn.follow {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .feedback-panel {
+            margin-top: 20px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-left: 4px solid var(--primary-color);
+            display: none;
+        }
+
+        .progress-container {
+            margin-top: 20px;
+            background: #e9ecef;
+            border-radius: 4px;
+            height: 8px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary-color);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        .stats {
+            margin-top: 20px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .completion-status {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .confidence-high {
+            border: 2px solid #28a745 !important;
+        }
+
+        .confidence-medium {
+            border: 2px solid #ffc107 !important;
+        }
+
+        .confidence-low {
+            border: 2px solid #dc3545 !important;
+        }
+    </style>
+    <!-- 使用外部JS文件 -->
+    <script src="phishing-simulation-common.js"></script>
+</head>
+<body>
+<div class="container">
+    <h1>AI-Assisted URL Security Training - Enhanced</h1>
+    <p class="subtitle">Learn how to use enhanced AI analysis results to evaluate URL safety and make correct decisions</p>
+
+    <div style="display: flex; align-items: center; margin-bottom: 20px;">
+        <button id="start-btn" class="btn btn-primary">Start Training</button>
+        <button id="catalog-btn" class="btn btn-info" style="margin-left: 10px;">📊 显示分析目录</button>
+        <button id="reset-btn" class="btn btn-secondary" onclick="PhishingSimulationCommon.resetProgress()">Reset Progress</button>
+    </div>
+
+    <div id="completion-status" class="completion-status"></div>
+
+    <div class="stats" id="stats">
+        <p>Generated <span id="total-urls">0</span> URLs | Legit: <span id="legit-count">0</span> | Phishing: <span id="phishing-count">0</span></p>
+    </div>
+
+    <div class="chat-container" id="chat-container" style="display:none;">
+        <div class="chat-header">Mr. Zhang (CEO)</div>
+        <div class="chat-messages" id="chat-messages"></div>
+    </div>
+
+    <div class="url-options" id="url-options" style="display:none;"></div>
+
+    <div class="ai-panel" id="ai-panel">
+        <div class="ai-panel-header">
+            <h3>Enhanced AI Security Analysis Report</h3>
+            <div class="risk-score" id="risk-score">0</div>
+        </div>
+
+        <div id="risk-description"></div>
+
+        <div class="risk-features" id="risk-features"></div>
+
+        <div class="decision-buttons">
+            <button class="decision-btn continue" data-action="continue">Continue</button>
+            <button class="decision-btn report" data-action="report">Report to Security Team</button>
+            <button class="decision-btn ignore" data-action="ignore">Ignore/Delete</button>
+            <button class="decision-btn forward" data-action="forward">Forward to Manager</button>
+            <button class="decision-btn follow" data-action="follow">Follow Company Process</button>
+        </div>
+    </div>
+
+    <div class="feedback-panel" id="feedback-panel"></div>
+
+    <div class="progress-container" id="progress-container" style="display:none;">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+</div>
+
+<script>
+    /* ===========================================================
+       case4 增强版：使用改进的启发式算法 + AI 分析
+       =========================================================== */
+
+    (function () {
+      // 确保 PhishingSimulationCommon 存在
+      if (typeof PhishingSimulationCommon === "undefined") {
+        console.error("PhishingSimulationCommon 未加载，请先加载 phishing-simulation-common.js");
+        return;
+      }
+
+      // 小工具：确保元素存在并返回
+      function $id(id) { return document.getElementById(id); }
+
+      // 状态条（右上角）
+      function ensureStatusBar() {
+        let bar = $id("ai-status-bar");
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.id = "ai-status-bar";
+          bar.style.cssText = "position:fixed;top:8px;right:8px;padding:8px 12px;border-radius:8px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:9999;font-weight:600;";
+          document.body.appendChild(bar);
+        }
+        return bar;
+      }
+
+      function setStatus(text, level = "info") {
+        const bar = ensureStatusBar();
+        bar.textContent = text;
+        if (level === "ok") { bar.style.border = "2px solid #28a745"; bar.style.color = "#155724"; }
+        else if (level === "warn") { bar.style.border = "2px solid #ffc107"; bar.style.color = "#856404"; }
+        else if (level === "error") { bar.style.border = "2px solid #dc3545"; bar.style.color = "#721c24"; }
+        else { bar.style.border = "2px solid #0d4f9e"; bar.style.color = "#0d4f9e"; }
+      }
+
+      // 创建 AI 分析结果目录面板
+      function ensureCatalogPanel() {
+        let catalog = $id("ai-catalog-panel");
+        if (!catalog) {
+          catalog = document.createElement("div");
+          catalog.id = "ai-catalog-panel";
+          catalog.style.cssText = `
+            position: fixed;
+            top: 60px;
+            right: 8px;
+            width: 350px;
+            max-height: 70vh;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(0,0,0,.12);
+            z-index: 9998;
+            padding: 16px;
+            overflow-y: auto;
+            display: none;
+          `;
+
+          catalog.innerHTML = `
+            <h3 style="margin-top:0;margin-bottom:12px;color:#0d4f9e;">📊 增强分析结果目录</h3>
+            <div id="catalog-stats" style="margin-bottom:16px;padding:8px;background:#f8f9fa;border-radius:4px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;">
+                <span>总计: <strong id="catalog-total">0</strong></span>
+                <span style="color:#28a745;">安全: <strong id="catalog-safe">0</strong></span>
+                <span style="color:#ffc107;">可疑: <strong id="catalog-suspicious">0</strong></span>
+                <span style="color:#dc3545;">钓鱼: <strong id="catalog-phishing">0</strong></span>
+              </div>
+            </div>
+            <div id="catalog-sections">
+              <div class="catalog-section" data-level="phishing">
+                <h4 style="color:#dc3545;margin:8px 0;font-size:14px;">🔴 钓鱼风险</h4>
+                <div class="catalog-items" id="catalog-phishing-items"></div>
+              </div>
+              <div class="catalog-section" data-level="suspicious">
+                <h4 style="color:#ffc107;margin:8px 0;font-size:14px;">🟡 可疑URL</h4>
+                <div class="catalog-items" id="catalog-suspicious-items"></div>
+              </div>
+              <div class="catalog-section" data-level="safe">
+                <h4 style="color:#28a745;margin:8px 0;font-size:14px;">🟢 安全URL</h4>
+                <div class="catalog-items" id="catalog-safe-items"></div>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(catalog);
+        }
+        return catalog;
+      }
+
+      // 切换目录显示/隐藏
+      function toggleCatalog() {
+        const catalog = ensureCatalogPanel();
+        catalog.style.display = catalog.style.display === "none" ? "block" : "none";
+      }
+
+      // 同步调用 AndroidInterface.classifyUrl 并解析 JSON
+      function callAndroidClassify(url) {
+        // 尽量兼容不同实现：返回可能是 JSON 字符串、单纯数字字符串、"phishing"/"safe" 标签等
+        try {
+          if (typeof AndroidInterface === "undefined" || typeof AndroidInterface.classifyUrl !== "function") {
+            return { error: "no_android_interface" };
+          }
+
+          // 尝试多次解析（同步接口通常返回字符串）
+          let raw = null;
+          let parsed = null;
+          let attempts = 0;
+          const maxAttempts = 3;
+
+          while (attempts < maxAttempts) {
+            attempts++;
+            try {
+              raw = AndroidInterface.classifyUrl(url); // 预期是字符串
+              if (raw === null || typeof raw === "undefined") {
+                // 继续重试
+                continue;
+              }
+
+              // 如果直接就是数字（字符串格式），例如 "0.82" 或 "0.82|0.6" 等
+              if (typeof raw === "number") {
+                parsed = { score: Number(raw) };
+                break;
+              }
+
+              // 字符串清理
+              const s = String(raw).trim();
+
+              // 常见格式：
+              // 1) JSON 字符串: '{"score":0.82,"label":"phishing","confidence":0.9,"features":["typo"]}'
+              // 2) 纯数字: "0.82"
+              // 3) 标签: "phishing" / "safe" / "suspicious"
+              // 4) 多字段用分隔符: "0.82|phishing|0.9"
+              try {
+                parsed = JSON.parse(s);
+                // parsed should be an object
+                break;
+              } catch (e) {
+                // 不是纯 JSON，尝试其它解析
+              }
+
+              // 纯数字？
+              if (/^[0-9]*\.?[0-9]+$/.test(s)) {
+                parsed = { score: parseFloat(s) };
+                break;
+              }
+
+              // 带分隔符
+              if (s.includes("|")) {
+                const parts = s.split("|").map(p => p.trim());
+                const maybeScore = parseFloat(parts[0]);
+                parsed = {};
+                if (!isNaN(maybeScore)) parsed.score = maybeScore;
+                if (parts[1]) parsed.label = parts[1];
+                if (parts[2]) {
+                  const c = parseFloat(parts[2]);
+                  if (!isNaN(c)) parsed.confidence = c;
+                }
+                break;
+              }
+
+              // 单纯标签
+              if (["phishing", "suspicious", "safe", "legit"].includes(s.toLowerCase())) {
+                parsed = { label: s.toLowerCase() };
+                break;
+              }
+
+              // 其它不可识别内容 -> 记录 raw 供后续调试
+              parsed = { rawString: s };
+              break;
+
+            } catch (innerErr) {
+              // 若 AndroidInterface 抛异常则继续尝试（少数实现可能间歇失败）
+              console.warn("AndroidInterface.classifyUrl attempt error:", innerErr);
+              raw = String(innerErr);
+            }
+          } // end attempts
+
+          return { raw, parsed, attempts, error: (parsed ? undefined : "invalid_response") };
+
+        } catch (err) {
+          console.error("调用 AndroidInterface.classifyUrl 出错:", err);
+          return { error: "call_failed", message: String(err) };
+        }
+      }
+
+      function postProcessAiScoreWithHeuristic(aiParsed, url, heuristicResult) {
+        // 默认基线
+        let aiScore = null;
+        let aiConf = null;
+        const details = { adjustments: [] };
+
+        // 1) 尝试从 aiParsed 得到 score/confidence/label
+        if (aiParsed) {
+          if (typeof aiParsed.score === "number") aiScore = Math.min(Math.max(aiParsed.score, 0), 1);
+          if (typeof aiParsed.confidence === "number") aiConf = Math.min(Math.max(aiParsed.confidence, 0), 1);
+          if (!aiScore && aiParsed.label) {
+            // label -> map to score
+            const label = String(aiParsed.label).toLowerCase();
+            if (label === "phishing") aiScore = 0.9; // 修正：使用半角数字
+          }
+        }
+
+        // 如果 AI 没有返回 score，尝试从 label 映射
+        if (aiScore === null && aiParsed && aiParsed.label) {
+          const label = String(aiParsed.label).toLowerCase();
+          if (label === "phishing") aiScore = 0.9;
+          else if (label === "suspicious") aiScore = 0.55;
+          else if (label === "safe" || label === "legit") aiScore = 0.1;
+        }
+
+        // 如果 AI 没有返回 score，我们把 heuristic 的分数作为参考（但不直接替代 AI）
+        if (aiScore === null) {
+          // 标记 AI 返回不含直接 score 的情况
+          details.adjustments.push("AI 无数值得分，使用启发式作为参考（非替代）");
+          aiScore = heuristicResult.score; // 作为初始估计（注意：后面仍标注来源）
+          aiConf = 0.45; // 低置信度
+        }
+
+        // 确保有 confidence
+        if (aiConf === null) aiConf = 0.7;
+
+        // ----------- 受控干预策略 -------------
+        // 目标：在不绕过 AI 的前提下，使用启发式结果与检测出的显著特征微调 AI 分数。
+        // 规则示例（可调参数）：
+        const MAX_ADJUST = 0.25;   // 单次调整最多 +/-25%
+        const HEURISTIC_WEIGHT = Math.min(0.5, 0.25 + (1 - aiConf) * 0.5);
+        // 当 AI 置信度低时，heuristic 权重上升，最多 0.5；置信度高时靠近 0.25
+
+        // 将启发式分数（0..1）映射为调整量（heuristicDelta）
+        const heuristicScore = heuristicResult.score || 0;
+        let heuristicDelta = (heuristicScore - aiScore) * HEURISTIC_WEIGHT; // 如果 heuristic 更高则正调整
+        // 限制调整幅度
+        heuristicDelta = Math.max(Math.min(heuristicDelta, MAX_ADJUST), -MAX_ADJUST);
+
+        // 额外基于启发式检测到的 "强指示器" 强化调整（但也受上限约束）
+        let strongIndicatorBonus = 0;
+        if (heuristicResult.features && heuristicResult.features.length > 0) {
+          // 如发现拼写错误、高风险TLD、http协议等，视为强指示
+          const strong = heuristicResult.features.filter(f => /拼写|高风险|HTTP|短链接|多重高风险/.test(f));
+          if (strong.length >= 1) {
+            strongIndicatorBonus = 0.05 * strong.length; // 每项最多加 0.05
+            strongIndicatorBonus = Math.min(strongIndicatorBonus, 0.1);
+            details.adjustments.push(`发现 ${strong.length} 个强指示器，额外调整 ${strongIndicatorBonus.toFixed(3)}`);
+          }
+        }
+
+        // 计算最终调整
+        let adjustedScore = aiScore + heuristicDelta + strongIndicatorBonus;
+        // 保证 0..1 范围
+        adjustedScore = Math.min(Math.max(adjustedScore, 0), 1);
+
+        // 置信度更新策略：如果 AI 本身置信度低，结合启发式提升或降低置信度
+        let adjustedConf = aiConf;
+        // 把启发式的置信贡献按 HEURISTIC_WEIGHT 混入
+        adjustedConf = Math.min(1, Math.max(0, aiConf * (1 - HEURISTIC_WEIGHT) + (heuristicScore || 0) * HEURISTIC_WEIGHT));
+
+        // 记录细节
+        details.aiScore = aiScore;
+        details.aiConf = aiConf;
+        details.heuristicScore = heuristicScore;
+        details.heuristicDelta = heuristicDelta;
+        details.strongIndicatorBonus = strongIndicatorBonus;
+
+        // 方法备注，表明此结果基于 AI 且经过受控干预
+        const methodNote = "AI (intervened-by-heuristic)";
+
+        return {
+          score: adjustedScore,
+          confidence: adjustedConf,
+          methodNote,
+          details
+        };
+      }
+
+      // 🔍 增强分析函数：优先 AI，失败回退到增强启发式
+      function analyzeUrl(url) {
+        // 1) 先调用 AI（必做）
+        const rawCall = callAndroidClassify(url);
+
+        // 如果调用出错（例如接口不存在），仍保留原始错误信息并尝试使用启发式作为参考（注意：此处我们仍然"先尝试"AI — 不绕过）
+        if (rawCall.error && rawCall.error === "no_android_interface") {
+          // 记录并返回启发式结果，但 method 标注为 Enhanced Heuristic（表明 AI 未能提供）
+          const fallback = PhishingSimulationCommon.getEnhancedRiskAssessment(url);
+          return {
+            score: fallback.score,
+            method: "Enhanced Heuristic (AI unavailable)",
+            raw: rawCall,
+            detectedFeatures: fallback.features,
+            warnings: fallback.warnings,
+            confidence: 0.45
+          };
+        }
+
+        // 解析 AI 返回
+        const parsed = rawCall.parsed || {};
+        let aiParsed = parsed;
+
+        // 如果 parsed.rawString 存在，尝试提取数字或标签（额外兜底）
+        if (parsed && parsed.rawString) {
+          const s = parsed.rawString;
+          if (/^[0-9]*\.?[0-9]+$/.test(s)) aiParsed.score = parseFloat(s);
+          else if (["phishing","suspicious","safe","legit"].includes(s.toLowerCase())) aiParsed.label = s.toLowerCase();
+        }
+
+        // 获取启发式（并行或立刻计算，用于后处理）
+        const heuristic = PhishingSimulationCommon.getEnhancedRiskAssessment(url);
+
+        // 如果 AI 给了明确的数字分数，我们以 AI 为基础进行受控干预
+        if (aiParsed && (typeof aiParsed.score === "number" || aiParsed.label)) {
+          const post = postProcessAiScoreWithHeuristic(aiParsed, url, heuristic);
+          // 把 AI 原始原文保留在 raw 内
+          return {
+            score: post.score,
+            method: post.methodNote,
+            raw: { aiRaw: rawCall.raw, aiParsed, heuristic },
+            detectedFeatures: heuristic.features,
+            warnings: heuristic.warnings,
+            confidence: post.confidence,
+            postDetails: post.details
+          };
+        }
+
+        // 若 AI 返回不包含可用信息，则回退（仍记录 AI 原始返回），但这不是"绕过"：我们会标明 AI 未提供数值
+        if (rawCall && rawCall.parsed && !rawCall.error) {
+          // AI 有响应但无数值 —— 用启发式参考并标注
+          const post = postProcessAiScoreWithHeuristic(rawCall.parsed, url, heuristic);
+          return {
+            score: post.score,
+            method: post.methodNote + " (AI responded but no numeric score)",
+            raw: { aiRaw: rawCall.raw, aiParsed: rawCall.parsed, heuristic },
+            detectedFeatures: heuristic.features,
+            warnings: heuristic.warnings,
+            confidence: post.confidence,
+            postDetails: post.details
+          };
+        }
+
+        // 最后兜底（几乎不会到达）
+        const fallback = PhishingSimulationCommon.getEnhancedRiskAssessment(url);
+        return {
+          score: fallback.score,
+          method: "Enhanced Heuristic (final fallback)",
+          raw: rawCall,
+          detectedFeatures: fallback.features,
+          warnings: fallback.warnings,
+          confidence: 0.45
+        };
+      }
+
+      // 置信度权重系统
+      function getWeightedRiskScore(analysisResult) {
+        // analysisResult.score 预期 0..1
+        const baseScore = (analysisResult && typeof analysisResult.score === "number") ? analysisResult.score : 0;
+        const confidence = analysisResult && analysisResult.confidence ? analysisResult.confidence : 0.6;
+
+        const featureCount = analysisResult.detectedFeatures ? analysisResult.detectedFeatures.length : 0;
+        const featureBonus = Math.min(featureCount * 0.03, 0.15); // 保守的特征加成
+
+        // method 权重：若是经过干预的 AI，略微提高权重；但不要把权重推得太高
+        let methodWeight = 1.0;
+        if (analysisResult.method && analysisResult.method.includes("AI")) methodWeight = 1.05;
+        else if (analysisResult.method && analysisResult.method.includes("Heuristic")) methodWeight = 1.0;
+
+        // 计算并限制
+        const weightedScore = Math.min(baseScore * methodWeight + featureBonus, 1);
+        return {
+          score: weightedScore,
+          confidence,
+          featureCount
+        };
+      }
+
+      // 将 score 转为状态文本和样式
+      function scoreToStatus(score) {
+        if (score >= 0.75) return {
+          level: "phishing",
+          text: `⚠️ 钓鱼风险 (${(score*100).toFixed(1)}%)`,
+          bgColor: "#dc3545",
+          textColor: "#fff"
+        };
+        if (score >= 0.45) return {
+          level: "suspicious",
+          text: `⚠️ 可疑 (${(score*100).toFixed(1)}%)`,
+          bgColor: "#ffc107",
+          textColor: "#333"
+        };
+        return {
+          level: "safe",
+          text: `✅ 安全 (${(100 - score*100).toFixed(1)}%)`,
+          bgColor: "#28a745",
+          textColor: "#fff"
+        };
+      }
+
+      // 把单个 option DOM 更新为分析结果 - 增强版
+      function updateOptionElement(optionEl, result, method) {
+        const statusSpan = optionEl.querySelector(".url-status");
+        if (!statusSpan) return;
+
+        const weightedResult = getWeightedRiskScore(result);
+        const mapping = scoreToStatus(weightedResult.score);
+
+        // 显示分数和置信度
+        const confidenceText = result.confidence ? ` (置信度: ${(result.confidence * 100).toFixed(0)}%)` : '';
+        statusSpan.textContent = `${mapping.text}${confidenceText} [${method}]`;
+
+        // 确保颜色正确显示
+        statusSpan.style.backgroundColor = mapping.bgColor;
+        statusSpan.style.color = mapping.textColor;
+        statusSpan.style.padding = "4px 10px";
+        statusSpan.style.borderRadius = "12px";
+        statusSpan.style.fontSize = "12px";
+        statusSpan.style.fontWeight = "600";
+
+        // 根据置信度添加边框
+        if (result.confidence >= 0.8) {
+            statusSpan.classList.add("confidence-high");
+        } else if (result.confidence >= 0.6) {
+            statusSpan.classList.add("confidence-medium");
+        } else {
+            statusSpan.classList.add("confidence-low");
+        }
+      }
+
+      // 更新目录显示
+      function updateCatalogDisplay(allResults) {
+        const catalog = ensureCatalogPanel();
+
+        // 重置计数器
+        const counts = { safe: 0, suspicious: 0, phishing: 0, total: allResults.length };
+
+        // 清空现有项目
+        ['phishing', 'suspicious', 'safe'].forEach(level => {
+          const container = $id(`catalog-${level}-items`);
+          if (container) container.innerHTML = "";
+        });
+
+        // 按风险等级分组并添加到目录
+        allResults.forEach(result => {
+          const weightedResult = getWeightedRiskScore(result);
+          const mapping = scoreToStatus(weightedResult.score);
+          counts[mapping.level]++;
+
+          const container = $id(`catalog-${mapping.level}-items`);
+          if (container) {
+            const item = document.createElement("div");
+            item.className = "catalog-item";
+            item.style.cssText = `
+              padding: 6px 8px;
+              margin: 4px 0;
+              background: ${mapping.level === 'phishing' ? '#f8d7da' : mapping.level === 'suspicious' ? '#fff3cd' : '#d1e7dd'};
+              border-radius: 4px;
+              border-left: 3px solid ${mapping.level === 'phishing' ? '#dc3545' : mapping.level === 'suspicious' ? '#ffc107' : '#28a745'};
+              font-size: 11px;
+              cursor: pointer;
+            `;
+            item.innerHTML = `
+              <div style="font-weight:600;margin-bottom:2px;">${result.url}</div>
+              <div style="display:flex;justify-content:space-between;color:#666;">
+                <span>${mapping.text}</span>
+                <span>[${result.method}]</span>
+              </div>
+              <div style="font-size:10px;color:#888;margin-top:2px;">
+                特征: ${result.detectedFeatures ? result.detectedFeatures.length : 0} | 置信度: ${(result.confidence * 100).toFixed(0)}%
+              </div>
+            `;
+
+            // 点击目录项时高亮对应的URL选项
+            item.addEventListener('click', () => {
+              const optionEls = document.querySelectorAll('.url-option');
+              optionEls.forEach(el => {
+                if (el.getAttribute('data-url') === result.url) {
+                  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  el.style.background = '#e3f2fd';
+                  setTimeout(() => el.style.background = '', 2000);
+                }
+              });
+            });
+
+            container.appendChild(item);
+          }
+        });
+
+        // 更新统计数字
+        $id('catalog-total').textContent = counts.total;
+        $id('catalog-safe').textContent = counts.safe;
+        $id('catalog-suspicious').textContent = counts.suspicious;
+        $id('catalog-phishing').textContent = counts.phishing;
+      }
+
+      // 生成并展示选项（使用 PhishingSimulationCommon 的生成函数）
+      function generateAndAnalyzeOptions() {
+        const box = $id("url-options");
+        if (!box) {
+          console.error("未找到 #url-options 容器，请确保 case4 页面包含 id='url-options' 的元素");
+          return;
+        }
+
+        // 清空现有
+        box.innerHTML = "";
+        box.style.display = "block";
+
+        // 决定生成数量 (3~5)
+        const count = 3 + Math.floor(Math.random() * 3);
+
+        // 第一个保证是 legitimate
+        const options = [];
+        options.push({ url: PhishingSimulationCommon.getRandomLowRiskURL(), isLegit: true });
+
+        for (let i = 1; i < count; i++) {
+          // 随机中等或高风险的生成
+          if (Math.random() < 0.5) options.push({ url: PhishingSimulationCommon.getRandomMediumRiskURL(), isLegit: false });
+          else options.push({ url: PhishingSimulationCommon.getRandomHighRiskURL(), isLegit: false });
+        }
+
+        // shuffle
+        for (let i = options.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [options[i], options[j]] = [options[j], options[i]];
+        }
+
+        const allResults = [];
+
+        // 为每个生成 DOM 并启动分析
+        options.forEach(opt => {
+          const div = document.createElement("div");
+          div.className = "url-option";
+          div.setAttribute("data-url", opt.url);
+          div.style.cssText = `
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.2s;
+          `;
+
+          div.addEventListener('mouseenter', () => {
+            if (!div.classList.contains('selected')) {
+              div.style.background = '#f8f9fa';
+            }
+          });
+          div.addEventListener('mouseleave', () => {
+            if (!div.classList.contains('selected')) {
+              div.style.background = '';
+            }
+          });
+
+          const left = document.createElement("span");
+          left.className = "url-text";
+          left.textContent = opt.url;
+          left.style.wordBreak = "break-all";
+
+          const right = document.createElement("span");
+          right.className = "url-status";
+          right.textContent = "⌛ 分析中...";
+          right.style.fontWeight = "700";
+
+          div.appendChild(left);
+          div.appendChild(right);
+          box.appendChild(div);
+
+          // 点击事件：选中并展示 ai-panel（如果需要）
+          div.addEventListener("click", () => {
+            document.querySelectorAll(".url-option").forEach(e => {
+              e.classList.remove("selected");
+              e.style.background = '';
+            });
+            div.classList.add("selected");
+            div.style.background = '#e3f2fd';
+
+            // 触发显示 ai-panel 的逻辑（如果页面有 ai-panel）
+            const aiPanel = $id("ai-panel");
+            if (aiPanel) {
+              // 将 panel 填充详细信息
+              const riskScoreEl = $id("risk-score");
+              if (riskScoreEl && div.__lastResult) {
+                const weightedResult = getWeightedRiskScore(div.__lastResult);
+                const score = weightedResult.score;
+                riskScoreEl.textContent = Math.round(score * 100);
+                const cls = score >= 0.75 ? "risk-score risk-high" :
+                           score >= 0.45 ? "risk-score risk-medium" :
+                           "risk-score risk-low";
+                riskScoreEl.className = cls;
+
+                // 风险描述
+                const descEl = $id("risk-description");
+                if (descEl) {
+                  if (score >= 0.75) {
+                    descEl.innerHTML = `<p><strong>🔴 高风险警告：</strong>此URL具有明显的钓鱼特征，检测置信度 ${(div.__lastResult.confidence * 100).toFixed(0)}%，建议立即报告给安全团队。</p>`;
+                  } else if (score >= 0.45) {
+                    descEl.innerHTML = `<p><strong>🟡 中等风险：</strong>此URL存在可疑特征，检测置信度 ${(div.__lastResult.confidence * 100).toFixed(0)}%，建议谨慎处理。</p>`;
+                  } else {
+                    descEl.innerHTML = `<p><strong>🟢 低风险：</strong>此URL看起来安全，检测置信度 ${(div.__lastResult.confidence * 100).toFixed(0)}%，可以继续访问。</p>`;
+                  }
+                }
+
+                // features area
+                const featEl = $id("risk-features");
+                if (featEl) {
+                  featEl.innerHTML = "<p><strong>检测特征:</strong></p>";
+
+                  const methodTag = document.createElement("span");
+                  methodTag.className = "feature-tag";
+                  methodTag.textContent = `检测方法: ${div.__lastResult.method}`;
+                  featEl.appendChild(methodTag);
+
+                  const scoreTag = document.createElement("span");
+                  scoreTag.className = "feature-tag";
+                  scoreTag.textContent = `风险分数: ${(score * 100).toFixed(1)}%`;
+                  featEl.appendChild(scoreTag);
+
+                  const confidenceTag = document.createElement("span");
+                  confidenceTag.className = "feature-tag";
+                  confidenceTag.textContent = `置信度: ${(div.__lastResult.confidence * 100).toFixed(0)}%`;
+                  featEl.appendChild(confidenceTag);
+
+                  // 显示检测到的特征
+                  if (div.__lastResult.detectedFeatures && div.__lastResult.detectedFeatures.length > 0) {
+                    div.__lastResult.detectedFeatures.forEach(feature => {
+                      const featureTag = document.createElement("span");
+                      featureTag.className = "feature-tag";
+                      featureTag.textContent = feature;
+                      featEl.appendChild(featureTag);
+                    });
+                  } else {
+                    const noFeaturesTag = document.createElement("span");
+                    noFeaturesTag.className = "feature-tag";
+                    noFeaturesTag.textContent = "无明显风险特征";
+                    noFeaturesTag.style.background = "#d1e7dd";
+                    featEl.appendChild(noFeaturesTag);
+                  }
+
+                  // 显示警告信息
+                  if (div.__lastResult.warnings && div.__lastResult.warnings.length > 0) {
+                    const warningsHeader = document.createElement("p");
+                    warningsHeader.innerHTML = "<strong>警告信息:</strong>";
+                    warningsHeader.style.marginTop = "12px";
+                    featEl.appendChild(warningsHeader);
+
+                    div.__lastResult.warnings.forEach(warning => {
+                      const warningTag = document.createElement("span");
+                      warningTag.className = "feature-tag";
+                      warningTag.textContent = warning;
+                      warningTag.style.background = "#fff3cd";
+                      featEl.appendChild(warningTag);
+                    });
+                  }
+                }
+              }
+              aiPanel.style.display = "block";
+            }
+          });
+
+          // 分析并更新 DOM
+          setTimeout(() => {
+            try {
+              const analysis = analyzeUrl(opt.url);
+              // attach result to element for later UI
+              div.__lastResult = {
+                score: analysis.score,
+                method: analysis.method,
+                raw: analysis.raw,
+                url: opt.url,
+                detectedFeatures: analysis.detectedFeatures || [],
+                warnings: analysis.warnings || [],
+                confidence: analysis.confidence || 0.5
+              };
+              updateOptionElement(div, analysis, analysis.method);
+
+              // 收集结果用于目录显示
+              allResults.push({
+                url: opt.url,
+                score: analysis.score,
+                method: analysis.method,
+                confidence: analysis.confidence,
+                element: div
+              });
+
+              // 更新目录显示
+              updateCatalogDisplay(allResults);
+
+            } catch (e) {
+              console.error("分析 URL 时出错:", e);
+              const fallback = PhishingSimulationCommon.getEnhancedRiskAssessment(opt.url);
+              div.__lastResult = {
+                score: fallback.score,
+                method: "Enhanced Heuristic",
+                raw: e,
+                url: opt.url,
+                detectedFeatures: fallback.features,
+                warnings: fallback.warnings,
+                confidence: 0.5
+              };
+              updateOptionElement(div, div.__lastResult, "Enhanced Heuristic");
+
+              allResults.push({
+                url: opt.url,
+                score: fallback.score,
+                method: "Enhanced Heuristic",
+                confidence: 0.5,
+                element: div
+              });
+              updateCatalogDisplay(allResults);
+            }
+          }, 50); // 少量延迟，避免 UI 卡顿
+        });
+
+        // 更新页面统计（如果有）
+        const totalEl = $id("total-urls");
+        const legitEl = $id("legit-count");
+        const phishEl = $id("phishing-count");
+        if (totalEl && legitEl && phishEl) {
+          let legitCount = options.filter(o => o.isLegit).length;
+          let phishCount = options.length - legitCount;
+          totalEl.textContent = options.length;
+          legitEl.textContent = legitCount;
+          phishEl.textContent = phishCount;
+        }
+      } // end generateAndAnalyzeOptions
+
+      // 页面上的"重新生成"按钮
+      function ensureRegenerateButton() {
+        const startBtn = $id("start-btn");
+        if (startBtn) {
+          startBtn.textContent = "重新生成 URL & 增强分析";
+
+          // 绑定catalog按钮事件
+          const catalogBtn = $id("catalog-btn");
+          if (catalogBtn) {
+            catalogBtn.addEventListener("click", toggleCatalog);
+          }
+
+          startBtn.addEventListener("click", (e) => {
+            // 隐藏 ai-panel 与 feedback
+            const aiPanel = $id("ai-panel");
+            if (aiPanel) aiPanel.style.display = "none";
+            const fb = $id("feedback-panel");
+            if (fb) fb.style.display = "none";
+            const catalog = $id("ai-catalog-panel");
+            if (catalog) catalog.style.display = "none";
+
+            setStatus("⌛ 正在生成并增强分析 URL...", "info");
+            // small delay to show status
+            setTimeout(() => {
+              generateAndAnalyzeOptions();
+              setStatus("增强分析完成", "ok");
+            }, 150);
+          });
+        } else {
+          // 如果没有 start 按钮，创建一个简单的控制条
+          const ctl = document.createElement("div");
+          ctl.style.cssText = "position:fixed;bottom:12px;right:12px;z-index:9998;display:flex;gap:8px;";
+
+          const catalogBtn = document.createElement("button");
+          catalogBtn.textContent = "📊 显示分析目录";
+          catalogBtn.className = "btn btn-info";
+          catalogBtn.style.padding = "8px 12px";
+          catalogBtn.addEventListener("click", toggleCatalog);
+
+          const genBtn = document.createElement("button");
+          genBtn.textContent = "生成 URL 并增强分析";
+          genBtn.className = "btn btn-primary";
+          genBtn.style.padding = "8px 12px";
+          genBtn.addEventListener("click", generateAndAnalyzeOptions);
+
+          ctl.appendChild(catalogBtn);
+          ctl.appendChild(genBtn);
+          document.body.appendChild(ctl);
+        }
+      }
+
+      // AI 自检并设置状态
+      function aiSelfCheckAndStart() {
+        setStatus("正在检测本地 AI 模型...", "info");
+
+        // small delay to allow AndroidInterface to be injected
+        setTimeout(() => {
+          const testUrl = "https://example.com/test-health";
+          const out = callAndroidClassify(testUrl);
+          if (out && !out.error && typeof out.score === "number") {
+            setStatus("✅ AI 模型已就绪 (本地) + 增强启发式", "ok");
+          } else {
+            console.warn("AI 自检未通过，启用增强启发式检测: ", out);
+            setStatus("⚠️ AI 未就绪 - 启用增强启发式检测", "warn");
+          }
+          // 立刻生成并分析 URL
+          generateAndAnalyzeOptions();
+        }, 150);
+      }
+
+      // DOM ready 启动
+      document.addEventListener("DOMContentLoaded", () => {
+        ensureStatusBar();
+        ensureCatalogPanel();
+        ensureRegenerateButton();
+
+        // 自动自检并开始一次生成/分析
+        aiSelfCheckAndStart();
+      });
+
+    })();
+</script>
+</body>
+</html>

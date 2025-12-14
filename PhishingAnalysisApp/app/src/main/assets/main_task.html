@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Awareness Simulator</title>
+    <style>
+        body {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          min-height: 100vh;
+          margin: 0;
+          background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          padding: 20px;
+        }
+
+        .container {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          width: 100%;
+          max-width: 900px;
+          gap: 20px;
+        }
+
+        .title {
+          color: white;
+          text-align: center;
+          margin-bottom: 10px;
+          text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .title h1 {
+          font-size: 2.5rem;
+          margin: 0;
+        }
+
+        .title p {
+          font-size: 1.2rem;
+          opacity: 0.9;
+        }
+
+        .phone {
+          width: 360px;
+          height: 640px;
+          background: #fff;
+          border: 4px solid #2c3e50;
+          border-radius: 30px;
+          box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+          position: relative;
+          transition: all 0.5s ease;
+        }
+
+        .phone.fullscreen {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100vw;
+          height: 100vh;
+          border-radius: 0;
+          border: none;
+          z-index: 1000;
+          transform: scale(1);
+          max-width: none;
+          max-height: none;
+        }
+
+        .notch {
+          position: absolute;
+          top: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 50%;
+          height: 25px;
+          background: #2c3e50;
+          border-bottom-left-radius: 15px;
+          border-bottom-right-radius: 15px;
+          z-index: 10;
+          transition: all 0.5s ease;
+        }
+
+        .phone.fullscreen .notch {
+          opacity: 0;
+        }
+
+        header {
+          background: linear-gradient(to right, #3498db, #2980b9);
+          color: white;
+          padding: 15px 10px;
+          text-align: center;
+          font-size: 18px;
+          position: relative;
+          flex-shrink: 0;
+          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+          margin-top: 25px;
+          transition: all 0.5s ease;
+        }
+
+        .phone.fullscreen header {
+          margin-top: 0;
+          border-radius: 0;
+        }
+
+        header button {
+          position: absolute;
+          left: 10px;
+          top: 50%;
+          transform: translateY(-50%);
+          background: transparent;
+          border: none;
+          color: white;
+          font-size: 20px;
+          cursor: pointer;
+          padding: 5px;
+        }
+
+        .screen {
+          flex: 1;
+          display: none;
+          flex-direction: column;
+          overflow: hidden;
+        }
+
+        .active {
+          display: flex;
+        }
+
+        .main-menu {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          gap: 25px;
+          padding: 30px 20px;
+          background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23f8f9fa"/><path d="M0 0L100 100M100 0L0 100" stroke="%23e9ecef" stroke-width="1"/></svg>');
+          background-size: 300px;
+        }
+
+        .main-menu button {
+          padding: 18px 25px;
+          font-size: 18px;
+          border-radius: 15px;
+          border: none;
+          background: linear-gradient(to right, #3498db, #2980b9);
+          color: white;
+          cursor: pointer;
+          width: 85%;
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+          transition: all 0.3s ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+        }
+
+        .main-menu button:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .main-menu button:active {
+          transform: translateY(1px);
+        }
+
+        .chat-container {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+        }
+
+        .chat-box {
+          flex: 1;
+          padding: 15px 10px;
+          overflow-y: auto;
+          background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" fill="%23f0f3f5"/><path d="M0 0L40 40M40 0L0 40" stroke="%23e6eaee" stroke-width="1"/></svg>');
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+        }
+
+        .message {
+          background: white;
+          padding: 15px;
+          border-radius: 18px;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+          border-left: 5px solid #3498db;
+          animation: fadeIn 0.4s ease-out;
+        }
+
+        .message p {
+          margin: 0;
+          line-height: 1.5;
+          color: #2c3e50;
+        }
+
+        .meta {
+          font-size: 12px;
+          color: #7f8c8d;
+          margin-bottom: 8px;
+          display: flex;
+          align-items: center;
+          gap: 5px;
+        }
+
+        .meta::before {
+          content: "📩";
+          font-size: 14px;
+        }
+
+        .actions {
+          margin-top: 12px;
+          display: flex;
+          gap: 10px;
+        }
+
+        .actions button {
+          flex: 1;
+          padding: 10px;
+          border: none;
+          border-radius: 8px;
+          cursor: pointer;
+          font-size: 14px;
+          font-weight: 600;
+          transition: all 0.2s ease;
+        }
+
+        .accept {
+          background: linear-gradient(to right, #2ecc71, #27ae60);
+          color: white;
+        }
+
+        .accept:hover {
+          background: linear-gradient(to right, #27ae60, #219653);
+        }
+
+        .ignore {
+          background: linear-gradient(to right, #e74c3c, #c0392b);
+          color: white;
+        }
+
+        .ignore:hover {
+          background: linear-gradient(to right, #c0392b, #a93226);
+        }
+
+        .message.phishing {
+          border-left: 5px solid #e74c3c;
+          background: #fff5f5;
+        }
+
+        .message.smishing {
+          border-left: 5px solid #f39c12;
+          background: #fffaf0;
+        }
+
+        .message.otp {
+          border-left: 5px solid #9b59b6;
+          background: #f8f9ff;
+        }
+
+        .message.delivery {
+          border-left: 5px solid #2ecc71;
+          background: #f0fff4;
+        }
+
+        .chat-box::-webkit-scrollbar {
+          width: 6px;
+        }
+
+        .chat-box::-webkit-scrollbar-track {
+          background: #f1f1f1;
+          border-radius: 10px;
+        }
+
+        .chat-box::-webkit-scrollbar-thumb {
+          background: #3498db;
+          border-radius: 10px;
+        }
+
+        .chat-box::-webkit-scrollbar-thumb:hover {
+          background: #2980b9;
+        }
+
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        .instructions {
+          background: white;
+          padding: 20px;
+          border-radius: 15px;
+          box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+          max-width: 360px;
+          margin-top: 20px;
+        }
+
+        .instructions h3 {
+          color: #2c3e50;
+          margin-top: 0;
+        }
+
+        .instructions p {
+          color: #34495e;
+          line-height: 1.5;
+        }
+
+        .footer {
+          color: white;
+          text-align: center;
+          margin-top: 20px;
+          opacity: 0.8;
+        }
+
+        .message.boss {
+          align-self: flex-start;
+          max-width: 92%;
+          border-left-color: #2c3e50;
+          background: #f3f6fb;
+        }
+
+        .message.instruction {
+          border-left: 5px solid #3498db;
+          background: #f0f8ff;
+        }
+
+        .instruction-list {
+          margin: 15px 0;
+          padding-left: 20px;
+        }
+
+        .instruction-list li {
+          margin-bottom: 10px;
+          line-height: 1.4;
+        }
+
+        .card-container {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          padding: 15px;
+          overflow-y: auto;
+        }
+
+        .card {
+          background: white;
+          border-radius: 12px;
+          box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+          padding: 20px;
+          margin-bottom: 15px;
+          border-left: 5px solid #3498db;
+        }
+
+        .card-title {
+          font-weight: bold;
+          margin-bottom: 10px;
+          color: #2c3e50;
+        }
+
+        .card-options {
+          display: flex;
+          gap: 10px;
+          margin-top: 15px;
+        }
+
+        .card-options button {
+          flex: 1;
+          padding: 10px;
+          border: none;
+          border-radius: 8px;
+          cursor: pointer;
+          font-weight: 600;
+        }
+
+        .progress-bar {
+          height: 6px;
+          background: #ecf0f1;
+          margin: 10px 0;
+          border-radius: 3px;
+          overflow: hidden;
+        }
+
+        .progress {
+          height: 100%;
+          background: #3498db;
+          width: 0%;
+          transition: width 0.3s ease;
+        }
+
+        .mode-selector {
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+          margin: 20px 0;
+        }
+
+        .mode-card {
+          background: white;
+          border-radius: 12px;
+          padding: 20px;
+          box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+          border-left: 5px solid #3498db;
+          cursor: pointer;
+          transition: all 0.3s ease;
+        }
+
+        .mode-card:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .mode-card h3 {
+          margin: 0 0 10px 0;
+          color: #2c3e50;
+        }
+
+        .mode-card p {
+          margin: 0;
+          color: #7f8c8d;
+          font-size: 14px;
+        }
+
+        .mode-icon {
+          font-size: 24px;
+          margin-bottom: 10px;
+        }
+
+        .scenario-list {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          margin: 15px 0;
+        }
+
+        .scenario-item {
+          display: flex;
+          align-items: center;
+          padding: 12px;
+          background: #f8f9fa;
+          border-radius: 8px;
+          cursor: pointer;
+          transition: all 0.3s ease;
+        }
+
+        .scenario-item:hover {
+          background: #e9ecef;
+        }
+
+        .scenario-item.completed {
+          background: rgba(46, 204, 113, 0.1);
+          border-left: 4px solid #2ecc71;
+        }
+
+        .scenario-item .status {
+          margin-left: auto;
+          font-size: 12px;
+          color: #7f8c8d;
+        }
+
+        .scenario-item.completed .status {
+          color: #2ecc71;
+          font-weight: bold;
+        }
+
+        .score-display {
+          text-align: center;
+          margin: 20px 0;
+        }
+
+        .score-value {
+          font-size: 48px;
+          font-weight: bold;
+          margin: 10px 0;
+        }
+
+        .score-excellent {
+          color: #2ecc71;
+        }
+
+        .score-good {
+          color: #f39c12;
+        }
+
+        .score-poor {
+          color: #e74c3c;
+        }
+
+        .scenario-score {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 12px;
+          margin: 8px 0;
+          background: #f8f9fa;
+          border-radius: 8px;
+          border-left: 4px solid #3498db;
+        }
+
+        .scenario-score.correct {
+          border-left-color: #2ecc71;
+          background: rgba(46, 204, 113, 0.05);
+        }
+
+        .scenario-score.incorrect {
+          border-left-color: #e74c3c;
+          background: rgba(231, 76, 60, 0.05);
+        }
+
+        .transition-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .transition-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .transition-content {
+            text-align: center;
+            color: white;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+        }
+
+        .transition-overlay.active .transition-content {
+            transform: scale(1);
+        }
+
+        .transition-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .transition-text {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .transition-subtext {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .fullscreen-scenario {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: white;
+            z-index: 2000;
+            overflow: auto;
+            display: none;
+        }
+
+        .scenario-header {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .scenario-back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .scenario-content {
+            flex: 1;
+            overflow: auto;
+            padding: 0;
+        }
+        .task-complete-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    flex: 1;
+}
+
+.completion-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+    color: #2ecc71;
+}
+
+.completion-title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #2c3e50;
+}
+
+.completion-subtitle {
+    font-size: 16px;
+    color: #7f8c8d;
+    margin-bottom: 20px;
+}
+
+.completion-stats {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    margin: 20px 0;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #3498db;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: #7f8c8d;
+}
+
+.completion-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="title">
+        <h1>Phishing Awareness Simulator</h1>
+        <p>Learn to identify suspicious messages in a safe environment</p>
+    </div>
+
+
+    <div class="phone" id="phone">
+        <div class="notch"></div>
+
+        <!-- Main Screen -->
+        <div class="screen active" id="main-screen">
+            <header>Main Menu</header>
+            <div class="main-menu">
+                <h2>Message Simulator</h2>
+                <button onclick="openScreen('mode-selection')">📂 Start Simulation</button>
+
+            </div>
+        </div>
+
+        <!-- Mode Selection Screen -->
+        <div class="screen" id="mode-selection-screen">
+            <header>
+                <button onclick="goBack()">←</button>
+                <span>Select Training Mode</span>
+            </header>
+            <div class="card-container">
+                <div class="card" style="text-align:center;">
+                    <div class="card-title">Select Training Mode</div>
+                    <p style="color:#34495e;">Please choose your preferred training mode</p>
+
+                    <div class="mode-selector">
+                        <div class="mode-card" onclick="selectMode('basic')">
+                            <div class="mode-icon">🎓</div>
+                            <h3>Basic Mode</h3>
+                            <p>Experience all 3 phishing scenarios<br>
+                                <small style="color:#7f8c8d;">Complete all levels in sequence</small>
+                            </p>
+                        </div>
+                        <div class="mode-card" onclick="selectMode('quick')">
+                            <div class="mode-icon">⚡</div>
+                            <h3>Quick Mode</h3>
+                            <p>Experience 1 random phishing case<br>
+                                <small style="color:#7f8c8d;">Randomly select a scenario for testing</small>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:20px;">
+                        <button class="ignore" onclick="goBack()">⬅ Back</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+    <div class="instructions">
+        <h3>How to Use This Simulator</h3>
+        <p>This tool helps you recognize phishing attempts. Click on messages to view them, then decide whether to "Accept" or "Ignore" based on your assessment of their legitimacy.</p>
+    </div>
+
+    <div class="footer">
+        <p>© 2023 Cybersecurity Awareness Training | For Educational Purposes Only</p>
+    </div>
+</div>
+
+<!-- Transition Animation -->
+<div class="transition-overlay" id="transition-overlay">
+    <div class="transition-content">
+        <div class="transition-icon">🎮</div>
+        <div class="transition-text" id="transition-text">Loading Simulation Hub</div>
+        <div class="transition-subtext" id="transition-subtext">Please wait...</div>
+    </div>
+</div>
+
+<script>
+
+    // Select mode and jump to Simulation Hub
+    function selectMode(mode) {
+        console.log('🎯 Select mode:', mode);
+
+        let selectedScenarios = [];
+
+        // Select scenarios based on mode
+        if (mode === 'basic') {
+            // Basic mode: all 4 scenarios
+            selectedScenarios = [1, 2, 3, 4];
+            console.log('📋 Basic mode: select all scenarios [1, 2, 3, 4]');
+        } else if (mode === 'quick') {
+            // Quick mode: randomly select 1 scenario
+            //const randomScenario = Math.floor(Math.random() * 3) + 1; // 1, 2, or 3
+            const randomScenario = 3;
+            selectedScenarios = [randomScenario];
+            console.log('⚡ Quick mode: randomly selected scenario', randomScenario);
+        }
+
+        // Save mode information to sessionStorage
+        const trainingConfig = {
+            mode: mode,
+            selectedScenarios: selectedScenarios,
+            timestamp: Date.now()
+        };
+        sessionStorage.setItem('trainingConfig', JSON.stringify(trainingConfig));
+
+        // Show transition animation
+        showTransitionToHub(() => {
+            // Jump to simulation_hub.html and pass mode parameter
+            window.location.href = `simulation_hub.html?mode=${mode}`;
+        });
+    }
+
+    function showTransitionToHub(callback) {
+        console.log('🎬 Show transition animation');
+        const overlay = document.getElementById('transition-overlay');
+        const transitionText = document.getElementById('transition-text');
+        const transitionSubtext = document.getElementById('transition-subtext');
+
+        // Set transition text
+        transitionText.textContent = "Entering Simulation Training Center";
+        transitionSubtext.textContent = "Loading mobile simulator environment...";
+
+        // Display transition animation
+        overlay.classList.add('active');
+
+        // Animation sequence
+        setTimeout(() => {
+            transitionText.textContent = "Ready";
+            transitionSubtext.textContent = "Entering training environment soon";
+        }, 1000);
+
+        setTimeout(() => {
+            transitionText.textContent = "3";
+            transitionSubtext.textContent = "Security check passed";
+        }, 2000);
+
+        setTimeout(() => {
+            transitionText.textContent = "2";
+        }, 2500);
+
+        setTimeout(() => {
+            transitionText.textContent = "1";
+        }, 3000);
+
+        setTimeout(() => {
+            // Hide transition animation and execute callback
+            overlay.classList.remove('active');
+            setTimeout(callback, 500);
+        }, 3500);
+    }
+
+    // Switch screens
+function openScreen(screen) {
+    console.log('🔄 Switch to screen:', screen);
+
+    // Hide all screens
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+
+    // Map ID
+    const screenId = `${screen}-screen`;
+    const targetScreen = document.getElementById(screenId);
+
+    if (targetScreen) {
+        targetScreen.classList.add("active");
+        console.log('✅ Screen switched successfully:', screenId);
+    } else {
+        console.error('❌ Screen not found:', screenId);
+    }
+}
+// Add to the end of existing script
+window.addEventListener('load', function() {
+    checkTrainingCompletion();
+});
+function showTrainingResults(data) {
+    // Create result display screen
+    const resultsScreen = document.createElement('div');
+    resultsScreen.id = 'training-results-screen';
+    resultsScreen.className = 'screen active';
+    resultsScreen.innerHTML = `
+        <header>
+            <button onclick="goBack()">←</button>
+            <span>Training Results</span>
+        </header>
+        <div class="task-complete-screen">
+            <div class="completion-icon">🎉</div>
+            <div class="completion-title">Training Completed!</div>
+            <div class="completion-subtitle">You have successfully completed all phishing scenario trainings</div>
+
+            <div class="completion-stats">
+                <div class="stat-item">
+                    <div class="stat-value">${data.completedScenarios.length}</div>
+                    <div class="stat-label">Completed Scenarios</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${data.totalScenarios}</div>
+                    <div class="stat-label">Total Scenarios</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${data.score}%</div>
+                    <div class="stat-label">Completion Rate</div>
+                </div>
+            </div>
+
+            <div class="message instruction">
+                <div class="meta">Training Summary</div>
+                <p>Training Mode: ${data.mode === 'basic' ? 'Basic Mode' : 'Quick Mode'}</p>
+                <p>Completion Time: ${new Date(data.completionTime).toLocaleString()}</p>
+                <p>You have completed this phishing awareness training.</p>
+            </div>
+
+            <div class="completion-actions">
+                <button class="accept" onclick="goBack()">Return to Main Menu</button>
+                <button class="ignore" onclick="openScreen('mode-selection')">Train Again</button>
+            </div>
+        </div>
+    `;
+
+    // Add to phone container
+    document.getElementById('phone').appendChild(resultsScreen);
+
+    // Hide other screens and show result screen
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    resultsScreen.classList.add("active");
+}
+function checkTrainingCompletion() {
+    const completionData = sessionStorage.getItem('trainingCompletion');
+    if (completionData) {
+        const data = JSON.parse(completionData);
+        if (data.completed) {
+            showTrainingResults(data);
+        }
+        // Clear completion status to avoid duplicate display
+        sessionStorage.removeItem('trainingCompletion');
+    }
+}
+    // Return to main screen
+    function goBack() {
+        console.log('🔙 Return to main screen');
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        document.getElementById("main-screen").classList.add("active");
+    }
+
+
+
+    console.log('✅ Main application script loaded');
+</script>
+</body>
+</html>

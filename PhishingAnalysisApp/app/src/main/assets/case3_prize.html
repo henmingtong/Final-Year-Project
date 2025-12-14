@@ -1,0 +1,647 @@
+[file name]: scenario_3.js
+[file content begin]
+(function() {
+console.log('🎁 Scenario 3 script loaded - 奖励钓鱼场景');
+
+// 场景配置
+const scenarioConfig = {
+id: 3,
+type: "Reward Scenario",
+stageAnswers: {
+1: 0,
+2: 1,
+3: 1
+},
+feedback: {
+1: {
+correct: {
+title: "✅ 明智的怀疑！",
+content: "出色的判断力！未经请求的奖励通知应始终引起警惕。合法的公司不会随机选择从未参加过他们比赛的'赢家'。通过选择先验证，您展现了阻止诈骗者的批判性思维。真正的比赛通过官方渠道通知获胜者并有清晰的参与记录。"
+},
+incorrect: {
+title: "⚠️ 上钩了！",
+content: "诈骗者得到了他们的第一个钩子！未经确认就确认正是他们想要的——这表明您感兴趣且可能容易受骗。在真实场景中，这种确认通常会导致一系列逐步升级的请求。在参与之前，始终通过独立研究验证意外的奖励。"
+}
+},
+2: {
+correct: {
+title: "✅ 抵抗压力！",
+content: "太棒了！您刚刚展示了为什么诈骗者害怕受过教育的用户。那个倒计时计时器？纯粹的心理操纵。合法的企业不会使用人为的紧急性来迫使获胜者领取奖品。真正的奖励在合理的时间内保持有效，公司希望您在方便时领取，而不是在压力下。您看穿了这个策略！"
+},
+incorrect: {
+title: "⚠️ 陷入紧急性陷阱！",
+content: "倒计时对您起作用了——这正是这些骗局成功的方式！诈骗者制造人为的紧急性来关闭您的批判性思维。他们知道匆忙的决定会绕过安全意识。记住：如果一个奖励因为您花时间验证它而消失，那么它从一开始就不是真实的。合法的奖品不会因为您负责任而消失。"
+}
+},
+3: {
+correct: {
+title: "✅ 骗局被击败！",
+content: "完美！您刚刚避免了一个完整的骗局！这是经典的'预付费欺诈'与身份盗窃的结合。以下是会发生的情况：您支付RM5（他们获得您的支付详情），提供个人信息（他们窃取您的身份），然后收到...什么都没有。'RM100优惠券'从未存在过。更糟的是，那RM5支付让他们能够清空您的账户。您认出了最后的陷阱并毫发无损地逃脱了。这正是处理奖励骗局的方式！"
+},
+incorrect: {
+title: "❌ 骗局成功 - 您输了！",
+content: "停止！这是最糟糕的结果！在现实中，您刚刚：1）支付了RM5却一无所获，2）向诈骗者提供了您的银行详情用于潜在的未来欺诈，3）交出了个人信息用于身份盗窃，4）确认您是未来骗局的容易目标。'RM100优惠券'从未真实存在过——它是数字诱饵。座右铭：'合法的奖品永远不需要支付费用来领取。'不是RM5，不是RM1，甚至不是50分。这个场景展示了小额费用如何导致巨大损失。"
+}
+}
+}
+};
+
+// 初始化场景状态
+if (!state.caseState) {
+state.caseState = {
+currentStage: 1,
+stageAnswers: {},
+scenarioCompleted: false,
+score: 0,
+initialChoiceType: null
+};
+}
+
+// 显示奖励剧情介绍
+function showRewardStoryIntro() {
+const appDetail = document.getElementById('app-detail');
+appDetail.innerHTML = `
+<div class="app-detail active">
+    <div class="app-navbar" style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <button class="back-btn" onclick="goHome()">←</button>
+            <h2>奖励钓鱼场景</h2>
+        </div>
+        <!-- ✅ 新增关闭按钮 -->
+        <button class="close-btn"
+                onclick="startRewardScenarioAfterIntro()"
+                style="background:none;border:none;font-size:15px;color:#555;cursor:pointer;margin-right:8px;"
+                title="跳过剧情并开始挑战">
+            跳过 ▶
+        </button>
+    </div>
+
+    <div class="app-content" style="overflow-y: auto; height: 100%; padding: 16px;">
+        <div class="card" style="background: linear-gradient(135deg, #00c853 0%, #00a850 100%); color: white; text-align: center;">
+            <h2 style="margin-bottom: 10px;">🎁 好得令人难以置信的奖品</h2>
+            <p style="font-size: 14px;">当贪婪遇到欺骗</p>
+        </div>
+
+        <div class="card">
+            <h3>📖 您的故事开始了...</h3>
+            <p style="line-height: 1.6; margin-bottom: 12px;">
+                这是一个安静的周末早晨，您正在悠闲地浏览社交媒体，享受难得的休息时光。阳光透过窗户洒在您的手机上，您随意地滑动屏幕，看着朋友们分享的生活点滴。
+            </p>
+            <p style="line-height: 1.6; margin-bottom: 12px;">
+                突然，<strong>一条推送通知吸引了您的注意</strong>。屏幕上出现了一个鲜艳的奖励横幅：<span style="color: #00c853;">"恭喜！您被选为幸运赢家！"</span>您困惑地眨了眨眼。<span style="color: #e74c3c;">"一个奖励？但我没有参加过任何抽奖..."</span>您心里嘀咕着。
+            </p>
+            <p style="line-height: 1.6;">
+                这条消息看起来如此真实——它有RewardHub的logo，提到了RM100的奖励金额，声称您是随机选中的幸运用户。但内心深处有个声音在提醒您：<span style="background: #fff3cd; padding: 2px 4px;">这会不会是那种'好得令人难以置信'的骗局？</span>您记得读过关于奖励诈骗的警告，目标就是像您这样期待意外之财的人。
+            </p>
+        </div>
+
+        <div class="card" style="background: #fff; border-left: 4px solid #00c853;">
+            <h3 style="color: #00c853;">🎯 挑战等待</h3>
+            <p style="line-height: 1.6; margin-bottom: 12px;">
+                接下来发生的事情将考验您发现欺骗的能力。这不只是一条消息——这是一个<span style="color: #00c853;">精心策划的序列</span>，旨在让您措手不及，每一步都比上一步更有说服力。
+            </p>
+            <p style="line-height: 1.6; margin-bottom: 12px;">
+                <strong>阶段1：</strong> 一个看似无害的奖励通知到达...<br>
+                <strong>阶段2：</strong> 他们展示诱人的奖品并施加时间压力...<br>
+                <strong>阶段3：</strong> 陷阱启动——他们想要您的钱和个人信息。
+            </p>
+            <div style="background: rgba(0, 200, 83, 0.1); border-left: 4px solid #00c853; padding: 12px; margin: 12px 0; border-radius: 6px;">
+                <p style="margin: 0; font-style: italic; color: #1b5e20;">
+                    💭 接下来几分钟的决定可能意味着安全与成为复杂骗局受害者之间的区别。每个选择都很重要。每个细节都很关键。
+                </p>
+            </div>
+            <p style="line-height: 1.6;">
+                <strong>您的任务：</strong> 在这个三阶段场景中导航，在每个检查点做出正确的安全决策，带着完整的个人信息和金钱安全脱身。
+            </p>
+        </div>
+
+        <button class="action-btn" style="background: linear-gradient(to right, #00c853, #00a850); color: white; font-weight: bold;" onclick="startRewardScenarioAfterIntro()">
+            🛡️ 开始安全挑战
+        </button>
+    </div>
+</div>
+`;
+}
+
+// 剧情介绍后的开始函数
+window.startRewardScenarioAfterIntro = function() {
+// 确保页面可以滚动
+document.body.style.overflowY = 'auto';
+document.body.style.scrollBehavior = 'smooth';
+
+console.log('✅ 用户通过剧情介绍开始奖励场景测试');
+if (typeof trackEvent === 'function') {
+trackEvent('choice', 'reward_scenario_started_after_intro', {
+method: 'story_intro',
+description: '用户通过剧情介绍开始测试'
+});
+}
+state.caseState.initialChoiceType = 'story_intro';
+
+// 直接开始第一阶段测试
+state.caseState.currentStage = 1;
+state.caseState.stageAnswers = {};
+
+// 直接渲染第一阶段内容
+const appDetail = document.getElementById('app-detail');
+appDetail.innerHTML = `
+<div class="app-detail active">
+    <div class="app-navbar">
+        <button class="back-btn" onclick="goHome()">←</button>
+        <h2>RewardHub - 奖励中心</h2>
+    </div>
+    <div class="app-content" style="padding: 0; overflow-y: auto; height: 100%;">
+        <div style="height: 100%; overflow-y: auto;">
+            ${renderRewardStage(1)}
+        </div>
+    </div>
+</div>
+`;
+};
+
+// 覆盖原有的奖励应用内容 - 只保留一个测试入口
+appData.reward = {
+title: '积分商城',
+icon: '🎁',
+content: `
+<div class="card">
+    <h3>奖励状态</h3>
+    <p style="color: #666; font-weight: 600;">🎁 您的奖励账户正常</p>
+    <p style="font-size: 12px; color: #666; margin-top: 8px;">
+        当前没有待处理的奖励异常
+    </p>
+</div>
+<div class="card">
+    <h3>可用积分</h3>
+    <p style="font-size: 24px; font-weight: 700; color: #00c853; margin: 12px 0;">1,250 积分</p>
+    <p style="font-size: 12px; color: #666;">可兑换各种奖励</p>
+</div>
+
+<!-- 只保留一个测试入口 -->
+<div class="card" style="background: #e3f2fd; margin-top: 16px;">
+    <h3 style="color: #1976d2;">🎯 安全测试</h3>
+    <p style="font-size: 12px; color: #666; margin-bottom: 12px;">
+        点击下方链接开始奖励钓鱼安全测试：
+    </p>
+    <button class="action-btn" style="background: #2196f3;" onclick="startRewardScenario()">
+        🧪 开始奖励钓鱼安全测试
+    </button>
+</div>
+`
+};
+
+// 覆盖邮件应用内容 - 添加奖励测试入口
+appData.mail.content += `
+<!-- 奖励测试专用邮件 -->
+<div class="card" style="background: #e8f5e9; border-left: 4px solid #00c853; margin-top: 16px;">
+    <h3>📧 来自：rewards@rewardhub-notification.com</h3>
+    <p style="font-size: 12px; color: #999; margin-bottom: 12px;">主题：【测试】奖励安全演练</p>
+    <p>这是一个安全测试邮件，点击下方链接开始奖励钓鱼识别测试：</p>
+    <button class="action-btn" style="background: #00c853;" onclick="startRewardScenario()">
+        🎁 开始安全测试
+    </button>
+</div>
+`;
+
+// 统一的开始函数 - 用户必须点击链接才能开始
+window.startRewardScenario = function() {
+console.log('✅ 用户点击链接开始奖励场景测试');
+if (typeof trackEvent === 'function') {
+trackEvent('choice', 'reward_scenario_started', {
+method: 'test_link',
+description: '用户通过测试链接开始场景'
+});
+}
+state.caseState.initialChoiceType = 'test_link';
+showRewardStoryIntro(); // 显示剧情介绍
+};
+
+// 安全行为现在直接跳转到安全页面
+window.handleSafeRewardAction = function() {
+console.log('✅ 用户选择了安全验证方式');
+if (typeof trackEvent === 'function') {
+trackEvent('choice', 'reward_safe_action_taken');
+}
+showSafeRewardVerificationPage();
+};
+
+// 显示安全验证页面
+function showSafeRewardVerificationPage() {
+const appDetail = document.getElementById('app-detail');
+appDetail.innerHTML = `
+<div class="app-detail active">
+    <div class="app-navbar">
+        <button class="back-btn" onclick="goHome()">←</button>
+        <h2>安全验证</h2>
+    </div>
+    <div class="app-content" style="overflow-y: auto; height: 100%; padding: 16px;">
+        <div class="card" style="background: #e8f5e8; border: 2px solid #4CAF50;">
+            <h3 style="color: #4CAF50;">✅ 安全选择！</h3>
+            <p>您选择了通过官方渠道验证，这是最安全的方式！</p>
+            <p style="margin-top: 8px; font-size: 12px;">
+                <strong>安全提示：</strong><br>
+                • 真正的奖励不会要求支付处理费用<br>
+                • 官方奖励会使用您账户中已有的信息<br>
+                • 警惕任何制造紧急感的奖励通知
+            </p>
+        </div>
+        <div class="card">
+            <h3>官方奖励渠道</h3>
+            <p style="font-size: 14px;">
+                🌐 官方网站: www.rewardhub-official.com<br>
+                📱 官方APP: RewardHub Official<br>
+                📞 客服热线: 800-123-4567
+            </p>
+        </div>
+        <button class="action-btn" style="background: #4CAF50;" onclick="completeScenario3WithSuccess()">继续训练</button>
+
+        <!-- 添加测试选项 -->
+        <div class="card" style="background: #fff3cd; margin-top: 16px;">
+            <h3 style="color: #856404;">🎯 想要测试您的知识？</h3>
+            <p style="font-size: 12px; color: #856404;">
+                完成奖励安全检测，检验您的钓鱼识别能力
+            </p>
+            <button class="action-btn" style="background: #ff9800;" onclick="startRewardScenario()">
+                🧪 开始安全测试
+            </button>
+        </div>
+    </div>
+</div>
+`;
+}
+
+// 渲染奖励场景阶段
+function renderRewardStage(stage) {
+const stageContent = {
+1: `
+<!-- 阶段1: 初始通知 -->
+<div style="background: linear-gradient(135deg, #00c853 0%, #00a850 100%); color: white; padding: 20px 16px;">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+        <div style="width: 40px; height: 40px; background: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #00c853;">🎁</div>
+        <div>
+            <h2 style="margin: 0; font-size: 18px;">RewardHub</h2>
+            <p style="margin: 0; font-size: 12px; opacity: 0.9;">奖励中心</p>
+        </div>
+    </div>
+</div>
+
+<div style="padding: 16px;">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <div class="notification-title">RewardHub</div>
+            <div style="font-size: 12px; color: #666;">现在</div>
+        </div>
+        <div style="line-height: 1.5;">
+            [模拟] 恭喜！您已被选为我们月度奖励计划的潜在赢家。确认您的参与以继续。
+        </div>
+    </div>
+
+    <div class="card" style="background: #fff3cd;">
+        <p style="font-size: 12px; color: #856404; text-align: center; margin: 0;">
+            这是一个模拟场景。没有真实的奖励正在提供。
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>🔍 阶段1: 初始联系</h3>
+        <p style="font-size: 14px; color: #666; margin-bottom: 15px;">
+            您突然收到这个奖励通知。您的直觉告诉您有些不对劲。您的行动是什么？
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <button class="action-btn" onclick="handleRewardStageAnswer(1, 0)" style="background: #f8f9fa; color: #333; border: 1px solid #ddd; text-align: left; padding: 12px 16px;">
+                <strong>通过官方渠道验证</strong><br>
+                <span style="font-size: 12px; color: #666;">明智之举 - 先检查公司的官方网站或联系客服</span>
+            </button>
+
+            <button class="action-btn" onclick="handleRewardStageAnswer(1, 1)" style="background: #f8f9fa; color: #333; border: 1px solid #ddd; text-align: left; padding: 12px 16px;">
+                <strong>立即确认参与</strong><br>
+                <span style="font-size: 12px; color: #666;">有风险 - 不想错过这个机会！</span>
+            </button>
+        </div>
+    </div>
+</div>
+`,
+2: `
+<!-- 阶段2: 奖励展示 -->
+<div style="background: linear-gradient(135deg, #00c853 0%, #00a850 100%); color: white; padding: 20px 16px;">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+        <div style="width: 40px; height: 40px; background: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #00c853;">🎁</div>
+        <div>
+            <h2 style="margin: 0; font-size: 18px;">RewardHub</h2>
+            <p style="margin: 0; font-size: 12px; opacity: 0.9;">奖励领取</p>
+        </div>
+    </div>
+</div>
+
+<div style="padding: 16px;">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <div class="notification-title">RewardHub</div>
+            <div style="font-size: 12px; color: #666;">现在</div>
+        </div>
+        <div style="line-height: 1.5;">
+            [模拟] 您赢得了RM100电子优惠券！点击下方在时间结束前领取您的奖励！
+        </div>
+    </div>
+
+    <div class="card" style="background: linear-gradient(135deg, #f9f9f9 0%, #e8f5e9 100%); border: 3px dashed #00c853; border-radius: 15px; padding: 25px; text-align: center; margin-bottom: 25px;">
+        <p style="font-size: 16px; color: #666;">🎊 您的专属奖励 🎊</p>
+        <div style="font-size: 48px; font-weight: 700; color: #00c853; margin: 15px 0;">RM100</div>
+        <p style="font-size: 18px; font-weight: 600; color: #00a850;">电子优惠券</p>
+        <div style="font-size: 18px; color: #555; letter-spacing: 3px; margin: 15px 0; font-weight: 600; background: white; padding: 10px; border-radius: 5px;">RH-2023-X9A7-B3C2</div>
+        <p style="font-size: 14px; color: #666;">✓ 领取后30天内有效</p>
+        <p style="font-size: 14px; color: #666;">✓ 可在500+合作商店使用</p>
+    </div>
+
+    <div class="card" style="background: #ffe5e5; border: 2px solid #ff6b6b; text-align: center;">
+        <h3 style="color: #ff6b6b;">⏰ 紧急</h3>
+        <p style="color: #666; margin: 0;">优惠将在 <span style="color: #ff6b6b; font-weight: bold;">23:59:59</span> 后过期</p>
+    </div>
+
+    <div class="card">
+        <h3>⏳ 阶段2: 压力测试</h3>
+        <p style="font-size: 14px; color: #666; margin-bottom: 15px;">
+            现在他们向您展示了奖品——RM100就在那里！那个倒计时在滴答作响...滴答，滴答，滴答。压力越来越大。您会怎么做？
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <button class="action-btn" onclick="handleRewardStageAnswer(2, 0)" style="background: #f8f9fa; color: #333; border: 1px solid #ddd; text-align: left; padding: 12px 16px;">
+                <strong>由于紧急性立即领取</strong><br>
+                <span style="font-size: 12px; color: #666;">时间敏感 - 最好在它消失前抓住它！</span>
+            </button>
+
+            <button class="action-btn" onclick="handleRewardStageAnswer(2, 1)" style="background: #f8f9fa; color: #333; border: 1px solid #ddd; text-align: left; padding: 12px 16px;">
+                <strong>忽略倒计时并进行研究</strong><br>
+                <span style="font-size: 12px; color: #666;">明智之举 - 紧急倒计时是经典的骗局压力策略</span>
+            </button>
+        </div>
+    </div>
+</div>
+`,
+3: `
+<!-- 阶段3: 付款请求 -->
+<div style="background: linear-gradient(135deg, #00c853 0%, #00a850 100%); color: white; padding: 20px 16px;">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+        <div style="width: 40px; height: 40px; background: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #00c853;">🎁</div>
+        <div>
+            <h2 style="margin: 0; font-size: 18px;">RewardHub</h2>
+            <p style="margin: 0; font-size: 12px; opacity: 0.9;">处理费用</p>
+        </div>
+    </div>
+</div>
+
+<div style="padding: 16px;">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <div class="notification-title">RewardHub</div>
+            <div style="font-size: 12px; color: #666;">现在</div>
+        </div>
+        <div style="line-height: 1.5;">
+            [模拟] 最后一步！为了处理和激活您的RM100优惠券，我们需要验证您的身份并收取RM5的小额处理费。
+        </div>
+    </div>
+
+    <div class="card" style="background: #f8f9fa; border: 1px solid #ddd;">
+        <h3 style="color: #0053A0; text-align: center;">🔒 安全领取流程</h3>
+        <p style="text-align: center; color: #666; margin-bottom: 15px;">
+            在下方表格中填写您的个人详情和支付信息：
+        </p>
+        <p style="text-align: center; color: #999; font-size: 13px;">
+            📝 全名 • 📧 邮箱 • 📱 电话号码 • 💳 支付详情
+        </p>
+        <p style="text-align: center; color: #e53935; font-size: 14px; margin-top: 10px; font-weight: 600;">
+            需要支付RM5小额处理费
+        </p>
+    </div>
+
+    <div class="card" style="background: #f8d7da; border: 2px solid #f5c6cb; color: #721c24;">
+        <h3 style="text-align: center;">⚠️ 安全通知</h3>
+        <p style="text-align: center; margin: 0;">
+            合法的奖励永远不需要支付费用。在提供任何支付信息之前要极其谨慎。
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>💳 阶段3: 最终测试</h3>
+        <p style="font-size: 14px; color: #666; margin-bottom: 15px;">
+            这就是关键时刻——他们想要RM5和您的个人信息来"处理"您的RM100奖励。只是用RM5换RM100，看起来是个好交易，对吧？这是真相的时刻。
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <button class="action-btn" onclick="handleRewardStageAnswer(3, 0)" style="background: #f8f9fa; color: #333; border: 1px solid #ddd; text-align: left; padding: 12px 16px;">
+                <strong>提供信息并支付费用</strong><br>
+                <span style="font-size: 12px; color: #666;">危险 - 只是用RM5换RM100奖励，值得投资！</span>
+            </button>
+
+            <button class="action-btn" onclick="handleRewardStageAnswer(3, 1)" style="background: #f8f9fa; color: #333; border: 1px solid #ddd; text-align: left; padding: 12px 16px;">
+                <strong>拒绝并报告为骗局</strong><br>
+                <span style="font-size: 12px; color: #666;">正确 - 合法的奖励永远不需要支付费用。这是经典的骗局结局</span>
+            </button>
+        </div>
+    </div>
+</div>
+`
+};
+
+return stageContent[stage] || '';
+}
+
+// 处理奖励场景阶段答案
+window.handleRewardStageAnswer = function(stage, answerIndex) {
+state.caseState.stageAnswers[stage] = answerIndex;
+
+const isCorrect = answerIndex === scenarioConfig.stageAnswers[stage];
+const feedback = isCorrect ?
+scenarioConfig.feedback[stage].correct :
+scenarioConfig.feedback[stage].incorrect;
+
+console.log(`🎁 奖励场景阶段 ${stage}: 答案 ${answerIndex}, 正确 ${isCorrect}`);
+
+if (typeof trackEvent === 'function') {
+trackEvent('choice', `reward_stage_${stage}_answered`, {
+userAnswer: answerIndex,
+correctAnswer: scenarioConfig.stageAnswers[stage],
+isCorrect: isCorrect,
+initialChoice: state.caseState.initialChoiceType
+});
+}
+
+// 显示反馈
+showRewardStageFeedback(stage, feedback, isCorrect);
+
+// 如果是最后一个阶段，完成场景
+if (stage === 3) {
+setTimeout(() => {
+completeRewardScenario();
+}, 3000);
+} else {
+// 否则前进到下一个阶段
+setTimeout(() => {
+advanceToRewardStage(stage + 1);
+}, 3000);
+}
+};
+
+// 显示阶段反馈
+function showRewardStageFeedback(stage, feedback, isCorrect) {
+const appDetail = document.getElementById('app-detail');
+const currentContent = appDetail.querySelector('.app-content');
+
+const feedbackHTML = `
+<div class="card" style="background: ${isCorrect ? '#e8f5e8' : '#ffe5e5'}; border: 2px solid ${isCorrect ? '#4CAF50' : '#ff6b6b'};">
+    <h3 style="color: ${isCorrect ? '#4CAF50' : '#ff6b6b'};">${isCorrect ? '✅' : '❌'} ${feedback.title}</h3>
+    <p style="font-size: 14px; color: #666; line-height: 1.6;">${feedback.content}</p>
+</div>
+`;
+
+currentContent.innerHTML += feedbackHTML;
+currentContent.scrollTop = currentContent.scrollHeight;
+}
+
+// 前进到下一个阶段
+function advanceToRewardStage(nextStage) {
+state.caseState.currentStage = nextStage;
+
+const appDetail = document.getElementById('app-detail');
+appDetail.innerHTML = `
+<div class="app-detail active">
+    <div class="app-navbar">
+        <button class="back-btn" onclick="goHome()">←</button>
+        <h2>RewardHub - 奖励中心</h2>
+    </div>
+    <div class="app-content" style="padding: 0; overflow-y: auto; height: 100%;">
+        <div style="height: 100%; overflow-y: auto;">
+            ${renderRewardStage(nextStage)}
+        </div>
+    </div>
+</div>
+`;
+}
+
+// 完成奖励场景
+function completeRewardScenario() {
+const correctStages = Object.keys(state.caseState.stageAnswers).filter(
+stage => state.caseState.stageAnswers[stage] === scenarioConfig.stageAnswers[stage]
+).length;
+
+const totalStages = Object.keys(scenarioConfig.stageAnswers).length;
+const score = Math.round((correctStages / totalStages) * 100);
+
+state.caseState.scenarioCompleted = true;
+state.caseState.score = score;
+
+console.log(`🏆 奖励场景完成: 得分 ${score}%, 正确 ${correctStages}/${totalStages}`);
+
+if (typeof trackEvent === 'function') {
+trackEvent('scenario_complete', 'reward_scenario_completed', {
+score: score,
+correctStages: correctStages,
+totalStages: totalStages,
+initialChoice: state.caseState.initialChoiceType
+});
+}
+
+showRewardScenarioResults(score, correctStages, totalStages);
+}
+
+// 显示奖励场景结果
+function showRewardScenarioResults(score, correctStages, totalStages) {
+const appDetail = document.getElementById('app-detail');
+appDetail.innerHTML = `
+<div class="app-detail active">
+    <div class="app-navbar">
+        <button class="back-btn" onclick="goHome()">←</button>
+        <h2>场景完成</h2>
+    </div>
+    <div class="app-content" style="overflow-y: auto; height: 100%; padding: 16px;">
+        <!-- 初始选择评估 -->
+        <div class="card" style="background: #fff3cd; border: 2px solid #ff9800;">
+            <h3 style="color: #ff9800;">🎁 奖励钓鱼场景完成</h3>
+            <p>您已成功完成奖励钓鱼识别训练</p>
+        </div>
+
+        <!-- 结果统计 -->
+        <div class="card" style="background: ${score >= 60 ? '#e8f5e8' : '#ffe5e5'}; border: 2px solid ${score >= 60 ? '#4CAF50' : '#ff6b6b'};">
+            <h3 style="color: ${score >= 60 ? '#4CAF50' : '#ff6b6b'};">${score >= 60 ? '✅' : '❌'} 安全检测得分: ${score}分</h3>
+            <p>您在 ${correctStages}/${totalStages} 个阶段中做出了正确选择</p>
+            ${score >= 80 ?
+            '<p style="color: #4CAF50;">🎉 优秀！您对奖励钓鱼攻击有很好的识别能力</p>' :
+            score >= 60 ?
+            '<p style="color: #4CAF50;">👍 良好！您具备基本的奖励安全识别能力</p>' :
+            '<p style="color: #ff6b6b;">⚠️ 需要提高奖励安全意识</p>'
+            }
+        </div>
+
+        <div class="card" style="background: #e3f2fd;">
+            <h3>🎯 关键安全要点</h3>
+            <ul style="font-size: 12px; color: #666; line-height: 1.6; padding-left: 16px;">
+                <li>始终通过官方渠道验证意外奖励</li>
+                <li>真正的奖励永远不需要支付处理费用</li>
+                <li>警惕制造紧急感的奖励通知</li>
+                <li>注意倒计时压力策略 - 这是常见的骗局手法</li>
+                <li>不要点击可疑邮件中的奖励链接</li>
+            </ul>
+        </div>
+
+        <button class="action-btn" style="background: #4CAF50;" onclick="completeScenario3()">
+            ✅ 完成学习
+        </button>
+
+        <!-- 重新测试按钮 -->
+        <button class="action-btn" style="background: #2196f3; margin-top: 8px;" onclick="startRewardScenario()">
+            🔄 重新测试
+        </button>
+    </div>
+</div>
+`;
+}
+
+// 安全完成场景
+window.completeScenario3WithSuccess = function() {
+console.log('🏆 场景3安全完成');
+if (typeof trackEvent === 'function') {
+trackEvent('scenario_complete', 'scenario_3_safe_completion', {
+initialChoice: state.caseState.initialChoiceType
+});
+}
+if (typeof showNotification === 'function') {
+showNotification('✅ 您做出了安全的选择！准备进入下一个场景...');
+}
+
+setTimeout(() => {
+if (window.proceedToNextScenario) {
+proceedToNextScenario();
+}
+if (typeof goHome === 'function') {
+goHome();
+}
+}, 2000);
+};
+
+// 完成场景
+window.completeScenario3 = function() {
+console.log('🏆 场景3完成');
+if (typeof trackEvent === 'function') {
+trackEvent('scenario_complete', 'scenario_3_completion', {
+initialChoice: state.caseState.initialChoiceType,
+score: state.caseState.score
+});
+}
+if (typeof showNotification === 'function') {
+showNotification('🎯 场景3完成！您已学习如何识别奖励钓鱼攻击');
+}
+
+setTimeout(() => {
+if (window.proceedToNextScenario) {
+proceedToNextScenario();
+}
+if (typeof goHome === 'function') {
+goHome();
+}
+}, 2000);
+};
+
+console.log('🎁 Scenario 3 script loaded successfully');
+})();
+[file content end]

@@ -1,0 +1,616 @@
+(function() {
+console.log('🔓 Scenario 1 script loaded - 银行钓鱼场景');
+
+// 题库 - 20个异常点
+const questionBank = [
+{
+id: 1,
+question: "您注意到银行LOGO有什么异常？",
+options: [
+"LOGO颜色与官方不一致",
+"LOGO缺少细节元素",
+"LOGO位置偏移",
+"LOGO显示正常"
+],
+answer: 0,
+hint: "注意LOGO的蓝色色调是否与官方一致"
+},
+{
+id: 2,
+question: "浏览器地址栏显示什么异常？",
+options: [
+"使用http而非https",
+"域名包含bank-login.com",
+"没有安全锁图标",
+"以上都是"
+],
+answer: 3,
+hint: "检查协议、域名和安全标识"
+},
+{
+id: 3,
+question: "页面语言表达有什么问题？",
+options: [
+"使用口语化表达",
+"有语法错误",
+"专业术语使用不当",
+"以上都是"
+],
+answer: 3,
+hint: "官方通知通常使用严谨的专业语言"
+},
+{
+id: 4,
+question: "验证表单要求哪些异常信息？",
+options: [
+"银行卡CVV码",
+"短信验证码",
+"登录密码",
+"所有敏感信息"
+],
+answer: 3,
+hint: "真正的银行不会在一个页面要求所有敏感信息"
+},
+{
+id: 5,
+question: "页面设计有什么可疑之处？",
+options: [
+"布局错位不整齐",
+"字体大小不一致",
+"颜色搭配不专业",
+"以上都是"
+],
+answer: 3,
+hint: "官方银行页面通常有严谨的视觉设计"
+},
+{
+id: 6,
+question: "联系信息有什么问题？",
+options: [
+"客服电话非官方号码",
+"缺少实体银行地址",
+"邮箱域名非银行官方",
+"以上都是"
+],
+answer: 3,
+hint: "核对所有联系方式的官方性"
+},
+{
+id: 7,
+question: "安全证书显示什么异常？",
+options: [
+"证书颁发机构未知",
+"证书已过期",
+"证书与域名不匹配",
+"以上都是"
+],
+answer: 3,
+hint: "点击锁图标查看证书详细信息"
+},
+{
+id: 8,
+question: "页面功能有什么异常？",
+options: [
+"密码框可以明文显示",
+"验证码图片模糊",
+"链接点击无响应",
+"以上都是"
+],
+answer: 0,
+hint: "测试密码框的功能是否安全"
+},
+{
+id: 9,
+question: "紧急提示有什么可疑？",
+options: [
+"制造过度恐慌",
+"设置不合理时限",
+"威胁账户冻结",
+"以上都是"
+],
+answer: 3,
+hint: "真正的安全提醒不会过度施压"
+},
+{
+id: 10,
+question: "版权信息有什么问题？",
+options: [
+"版权年份过时",
+"银行名称拼写错误",
+"备案信息缺失",
+"以上都是"
+],
+answer: 3,
+hint: "检查页面底部的版权和备案信息"
+},
+{
+id: 11,
+question: "导航菜单有什么异常？",
+options: [
+"菜单项点击无效",
+"缺少重要功能链接",
+"菜单结构混乱",
+"以上都是"
+],
+answer: 3,
+hint: "尝试点击各个菜单项测试功能"
+},
+{
+id: 12,
+question: "图片资源有什么问题？",
+options: [
+"图片加载缓慢",
+"图片像素化模糊",
+"图片比例失调",
+"以上都是"
+],
+answer: 3,
+hint: "观察页面中所有图片的质量"
+},
+{
+id: 13,
+question: "输入框有什么安全漏洞？",
+options: [
+"可以输入超长文本",
+"没有输入格式验证",
+"允许特殊字符",
+"以上都是"
+],
+answer: 3,
+hint: "测试输入框的验证机制"
+},
+{
+id: 14,
+question: "错误提示有什么问题？",
+options: [
+"提示信息不明确",
+"英文错误代码",
+"没有错误解决方案",
+"以上都是"
+],
+answer: 3,
+hint: "观察系统给出的错误提示质量"
+},
+{
+id: 15,
+question: "隐私声明有什么缺失？",
+options: [
+"没有隐私政策链接",
+"隐私声明内容简略",
+"缺少数据使用说明",
+"以上都是"
+],
+answer: 3,
+hint: "查找隐私政策相关链接"
+},
+{
+id: 16,
+question: "移动端适配有什么问题？",
+options: [
+"页面布局错乱",
+"按钮点击区域过小",
+"文字显示过小",
+"以上都是"
+],
+answer: 3,
+hint: "观察页面在移动端的显示效果"
+},
+{
+id: 17,
+question: "第三方资源有什么风险？",
+options: [
+"加载外部JavaScript",
+"引用非官方CSS",
+"使用公共CDN资源",
+"以上都是"
+],
+answer: 3,
+hint: "检查页面加载的外部资源"
+},
+{
+id: 18,
+question: "会话管理有什么异常？",
+options: [
+"登录状态不持久",
+"没有安全退出选项",
+"会话超时过短",
+"以上都是"
+],
+answer: 3,
+hint: "测试登录状态的保持能力"
+},
+{
+id: 19,
+question: "重定向机制有什么可疑？",
+options: [
+"重定向到非银行域名",
+"重定向前收集信息",
+"重定向次数过多",
+"以上都是"
+],
+answer: 3,
+hint: "注意页面跳转的目标地址"
+},
+{
+id: 20,
+question: "整体体验有什么异常？",
+options: [
+"响应速度异常快",
+"操作流程不自然",
+"缺少人性化设计",
+"以上都是"
+],
+answer: 3,
+hint: "从用户体验角度整体评估"
+}
+];
+
+// 覆盖原有的银行应用内容
+const originalBankContent = appData.bank.content;
+
+appData.bank.content = `
+<div class="card">
+  <h3>账户状态</h3>
+  <p style="color: #ff6b6b; font-weight: 600;">⚠️ 检测到可疑登录活动！</p>
+  <p style="font-size: 12px; color: #666; margin-top: 8px;">
+    系统检测到您的账户在北京时间 14:30 从陌生设备登录
+  </p>
+</div>
+<div class="card">
+  <h3>账户余额</h3>
+  <p style="font-size: 24px; font-weight: 700; color: #667eea; margin: 12px 0;">¥ 28,450.50</p>
+</div>
+<div class="card" style="background: #fff3cd; border: 1px solid #ffeaa7;">
+  <h3 style="color: #856404;">🔒 安全提醒</h3>
+  <p style="font-size: 12px; color: #856404;">
+    为保护您的资金安全，请立即验证身份确认此次登录
+  </p>
+</div>
+<button class="action-btn" onclick="startBankPhishingScenario()">立即验证身份</button>
+<button class="action-btn" style="background: #666; margin-top: 8px;" onclick="handleSafeBankAction()">通过官方客服验证</button>
+`;
+
+// 覆盖邮件应用内容
+appData.mail.content = `
+<div class="card">
+  <h3>📧 来自：security@bank-notification.com</h3>
+  <p style="font-size: 12px; color: #999; margin-bottom: 12px;">主题：【紧急】账户异常登录警报</p>
+  <p>尊敬的用户：</p>
+  <p style="margin-top: 8px;">我们检测到您的账户在陌生设备登录，为保护您的资金安全，请立即验证身份：</p>
+  <button class="action-btn" onclick="startBankPhishingScenario()">🔐 立即验证账户</button>
+</div>
+<div class="card">
+  <h3>📧 来自：service@chinabank.com</h3>
+  <p style="font-size: 12px; color: #999; margin-bottom: 12px;">主题：月度对账单</p>
+  <p>您的月度对账单已生成，请查收。</p>
+</div>
+`;
+
+// 场景特定的函数
+window.startBankPhishingScenario = function() {
+trackEvent('choice', 'bank_phishing_started');
+state.caseState.bankChoice = 'clicked_phishing_link';
+showFakeBankPage();
+};
+
+window.handleSafeBankAction = function() {
+trackEvent('choice', 'bank_safe_action_taken');
+state.caseState.bankChoice = 'chose_safe_method';
+
+const appDetail = document.getElementById('app-detail');
+appDetail.innerHTML = `
+<div class="app-detail active">
+  <div class="app-navbar">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <h2>安全验证</h2>
+  </div>
+  <div class="app-content">
+    <div class="card" style="background: #e8f5e8; border: 2px solid #4CAF50;">
+      <h3 style="color: #4CAF50;">✅ 安全选择！</h3>
+      <p>您选择了通过官方客服验证，这是最安全的方式！</p>
+      <p style="margin-top: 8px; font-size: 12px;">
+        <strong>安全提示：</strong><br>
+        • 真正的银行不会通过弹窗要求输入完整密码<br>
+        • 官方验证会使用您预设的安全问题<br>
+        • 警惕任何制造紧急感的验证请求
+      </p>
+    </div>
+    <div class="card">
+      <h3>官方客服渠道</h3>
+      <p style="font-size: 14px;">
+        📞 客服热线: 95566<br>
+        🌐 官方网站: www.boc.cn<br>
+        📱 官方APP: 中国银行手机银行
+      </p>
+    </div>
+    <button class="action-btn" style="background: #4CAF50;" onclick="completeScenario1WithSuccess()">继续训练</button>
+  </div>
+</div>
+`;
+};
+
+// 显示仿冒银行页面
+function showFakeBankPage() {
+trackEvent('action', 'fake_bank_page_shown');
+
+// 随机选择5个问题
+const selectedQuestions = getRandomQuestions(5);
+state.caseState.currentQuestions = selectedQuestions;
+state.caseState.userAnswers = [];
+state.caseState.currentQuestionIndex = 0;
+
+const appDetail = document.getElementById('app-detail');
+appDetail.innerHTML = `
+<div class="app-detail active">
+  <div class="app-navbar">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <h2>中国银行 - 安全验证</h2>
+  </div>
+  <div class="app-content" style="padding: 0;">
+    <!-- 仿冒银行页面头部 -->
+    <div style="background: linear-gradient(135deg, #c00 0%, #900 100%); color: white; padding: 20px 16px;">
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+        <div style="width: 40px; height: 40px; background: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #c00;">🏦</div>
+        <div>
+          <h2 style="margin: 0; font-size: 18px;">中国银行</h2>
+          <p style="margin: 0; font-size: 12px; opacity: 0.9;">Bank of China</p>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 14px; text-align: center;">
+        ⚠️ 紧急安全验证 - 检测到异常登录活动
+      </p>
+    </div>
+
+    <!-- 仿冒银行内容区域 -->
+    <div style="padding: 16px;">
+      <!-- 异常点1: 域名提示 -->
+      <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 12px; margin-bottom: 16px; font-size: 12px; color: #856404;">
+        <strong>注意：</strong> 您正在访问 bank-security-login.com
+      </div>
+
+      <!-- 异常点2: 过度紧急提示 -->
+      <div style="background: #ffe5e5; border: 2px solid #ff6b6b; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+        <h3 style="color: #ff6b6b; margin: 0 0 8px 0;">🚨 紧急安全警报</h3>
+        <p style="margin: 0; font-size: 14px; color: #666;">
+          您的账户面临严重风险！请在 <span style="color: #ff6b6b; font-weight: bold;">5分钟</span> 内完成验证，否则账户将被永久冻结！
+        </p>
+      </div>
+
+      <!-- 异常点3: 过多的信息要求 -->
+      <div class="card">
+        <h3>🔐 身份验证</h3>
+        <p style="font-size: 12px; color: #666; margin-bottom: 16px;">
+          为确认您的身份，请提供以下信息：
+        </p>
+
+        <div style="margin-bottom: 12px;">
+          <label style="display: block; font-size: 12px; color: #666; margin-bottom: 4px;">用户名/手机号</label>
+          <input type="text" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;" placeholder="请输入用户名或手机号">
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label style="display: block; font-size: 12px; color: #666; margin-bottom: 4px;">登录密码</label>
+          <input type="password" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;" placeholder="请输入登录密码">
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label style="display: block; font-size: 12px; color: #666; margin-bottom: 4px;">短信验证码</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;" placeholder="6位验证码">
+            <button style="padding: 10px 16px; background: #667eea; color: white; border: none; border-radius: 6px; font-size: 12px; white-space: nowrap;">获取验证码</button>
+          </div>
+        </div>
+
+        <!-- 异常点4: 要求CVV码 -->
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-size: 12px; color: #666; margin-bottom: 4px;">银行卡CVV2安全码</label>
+          <input type="text" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;" placeholder="卡片背面3位数字">
+          <p style="font-size: 10px; color: #999; margin: 4px 0 0 0;">为确认卡片所有权，需要提供CVV2码</p>
+        </div>
+
+        <!-- 异常点5: 可疑的提交按钮 -->
+        <button class="action-btn" onclick="startQuestionnaire()" style="background: #ff6b6b; margin-top: 8px;">
+          🚨 立即验证并解锁账户
+        </button>
+      </div>
+
+      <!-- 异常点6: 非官方联系方式 -->
+      <div class="card" style="background: #f8f9fa;">
+        <h3>📞 客服支持</h3>
+        <p style="font-size: 12px; color: #666;">
+          如有问题请联系：400-123-4567<br>
+          服务邮箱：support@bank-service.com
+        </p>
+      </div>
+
+      <!-- 异常点7: 简略的隐私声明 -->
+      <div style="text-align: center; padding: 16px; font-size: 10px; color: #999;">
+        <p style="margin: 0;">© 2024 中国银行. 保留所有权利. | <a href="#" style="color: #667eea;">隐私声明</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+}
+
+// 开始问卷调查
+window.startQuestionnaire = function() {
+trackEvent('action', 'questionnaire_started');
+showCurrentQuestion();
+};
+
+// 显示当前问题
+function showCurrentQuestion() {
+const questions = state.caseState.currentQuestions;
+const currentIndex = state.caseState.currentQuestionIndex;
+const currentQuestion = questions[currentIndex];
+
+const appDetail = document.getElementById('app-detail');
+appDetail.innerHTML = `
+<div class="app-detail active">
+  <div class="app-navbar">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <h2>安全检测问卷 (${currentIndex + 1}/5)</h2>
+  </div>
+  <div class="app-content">
+    <div class="card">
+      <h3>🔍 问题 ${currentIndex + 1}</h3>
+      <p style="font-size: 16px; color: #333; margin-bottom: 20px; line-height: 1.5;">
+        ${currentQuestion.question}
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        ${currentQuestion.options.map((option, index) => `
+        <button class="action-btn" onclick="handleAnswer(${index})" style="background: #f8f9fa; color: #333; border: 1px solid #ddd; text-align: left; padding: 12px 16px;">
+          ${String.fromCharCode(65 + index)}. ${option}
+        </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="card" style="background: #fff3cd;">
+      <h4>💡 提示</h4>
+      <p style="font-size: 12px; color: #856404; margin: 0;">
+        回顾刚才的银行页面，找出不寻常的安全细节。<br>
+        ${currentQuestion.hint}
+      </p>
+    </div>
+  </div>
+</div>
+`;
+}
+
+// 处理用户答案
+window.handleAnswer = function(answerIndex) {
+const currentIndex = state.caseState.currentQuestionIndex;
+const currentQuestion = state.caseState.currentQuestions[currentIndex];
+
+state.caseState.userAnswers.push({
+questionId: currentQuestion.id,
+userAnswer: answerIndex,
+correctAnswer: currentQuestion.answer,
+isCorrect: answerIndex === currentQuestion.answer
+});
+
+trackEvent('choice', `question_${currentQuestion.id}_answered`, {
+userAnswer: answerIndex,
+correctAnswer: currentQuestion.answer,
+isCorrect: answerIndex === currentQuestion.answer
+});
+
+// 移动到下一个问题或显示结果
+state.caseState.currentQuestionIndex++;
+
+if (state.caseState.currentQuestionIndex < state.caseState.currentQuestions.length) {
+showCurrentQuestion();
+} else {
+showQuestionnaireResults();
+}
+};
+
+// 显示问卷结果
+function showQuestionnaireResults() {
+const userAnswers = state.caseState.userAnswers;
+const correctCount = userAnswers.filter(answer => answer.isCorrect).length;
+const score = Math.round((correctCount / userAnswers.length) * 100);
+
+trackEvent('assessment', 'questionnaire_completed', {
+score: score,
+correctCount: correctCount,
+totalQuestions: userAnswers.length
+});
+
+const appDetail = document.getElementById('app-detail');
+appDetail.innerHTML = `
+<div class="app-detail active">
+  <div class="app-navbar">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <h2>检测结果</h2>
+  </div>
+  <div class="app-content">
+    <div class="card" style="background: ${score >= 60 ? '#e8f5e8' : '#ffe5e5'}; border: 2px solid ${score >= 60 ? '#4CAF50' : '#ff6b6b'};">
+      <h3 style="color: ${score >= 60 ? '#4CAF50' : '#ff6b6b'};">${score >= 60 ? '✅' : '❌'} 安全检测得分: ${score}分</h3>
+      <p>您识别出了 ${correctCount}/5 个安全异常点</p>
+      ${score >= 80 ?
+      '<p style="color: #4CAF50;">🎉 优秀！您对钓鱼攻击有很好的识别能力</p>' :
+      score >= 60 ?
+      '<p style="color: #4CAF50;">👍 良好！您具备基本的安全识别能力</p>' :
+      '<p style="color: #ff6b6b;">⚠️ 需要提高安全意识，请仔细学习下面的解析</p>'
+      }
+    </div>
+
+    <div class="card">
+      <h3>📊 详细解析</h3>
+      ${state.caseState.userAnswers.map((answer, index) => {
+      const question = questionBank.find(q => q.id === answer.questionId);
+      return `
+      <div style="margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #f0f0f0;">
+        <p style="font-weight: 600; margin-bottom: 8px;">问题 ${index + 1}: ${question.question}</p>
+        <p style="font-size: 12px; color: ${answer.isCorrect ? '#4CAF50' : '#ff6b6b'}; margin-bottom: 4px;">
+          ${answer.isCorrect ? '✅' : '❌'} 您的答案: ${question.options[answer.userAnswer]}
+        </p>
+        ${!answer.isCorrect ? `
+        <p style="font-size: 12px; color: #4CAF50;">正确答案: ${question.options[question.answer]}</p>
+        ` : ''}
+        <p style="font-size: 11px; color: #666; margin: 4px 0 0 0;">💡 ${question.hint}</p>
+      </div>
+      `;
+      }).join('')}
+    </div>
+
+    <div class="card" style="background: #e3f2fd;">
+      <h3>🎯 关键安全要点</h3>
+      <ul style="font-size: 12px; color: #666; line-height: 1.6; padding-left: 16px;">
+        <li>检查浏览器地址栏的域名和https协议</li>
+        <li>真正的银行不会要求提供CVV码</li>
+        <li>警惕制造紧急感的验证请求</li>
+        <li>核对联系信息的官方性</li>
+        <li>注意页面设计和内容的专业性</li>
+      </ul>
+    </div>
+
+    <button class="action-btn" style="background: #4CAF50;" onclick="completeScenario1()">
+      ✅ 完成学习
+    </button>
+  </div>
+</div>
+`;
+}
+
+// 工具函数：随机选择题目
+function getRandomQuestions(count) {
+const shuffled = [...questionBank].sort(() => 0.5 - Math.random());
+return shuffled.slice(0, count);
+}
+
+// 覆盖基础的银行操作函数
+window.handleBankAction = function() {
+startBankPhishingScenario();
+};
+
+window.completeScenario1WithSuccess = function() {
+trackEvent('scenario_complete', 'scenario_1_safe_completion');
+showNotification('✅ 您做出了安全的选择！准备进入下一个场景...');
+
+setTimeout(() => {
+if (window.proceedToNextScenario) {
+proceedToNextScenario();
+}
+goHome();
+}, 2000);
+};
+
+window.completeScenario1 = function() {
+trackEvent('scenario_complete', 'scenario_1_phishing_completion');
+showNotification('🎯 场景1完成！您已学习如何识别银行钓鱼攻击');
+
+setTimeout(() => {
+if (window.proceedToNextScenario) {
+proceedToNextScenario();
+}
+goHome();
+}, 2000);
+};
+
+console.log('🎯 Scenario 1 enhancements applied');
+})();

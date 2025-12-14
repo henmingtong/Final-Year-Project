@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Awareness Game - Start</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .start-btn {
+            display: inline-block;
+            background: #4facfe;
+            color: white;
+            font-size: 1.2em;
+            padding: 12px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: background 0.3s ease;
+        }
+
+        .start-btn:hover {
+            background: #00c6fb;
+        }
+
+        .instructions {
+            text-align: left;
+            margin-top: 20px;
+            font-size: 0.95em;
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .instructions h2 {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        /* 响应式调整：手机和平板适配 */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            p {
+                font-size: 1em;
+            }
+
+            .start-btn {
+                font-size: 1em;
+                padding: 10px 20px;
+            }
+
+            .instructions {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Phishing Awareness Game</h1>
+        <p>Test your ability to detect phishing and genuine messages while racing against the clock!</p>
+
+        <a href="{{ url_for('simulate_page') }}" class="start-btn">Start Game</a>
+
+        <div class="instructions">
+            <h2>How to Play:</h2>
+            <ul>
+                <li>You will receive multiple pop-up messages — some are genuine, some are phishing attempts.</li>
+                <li>Your task is to correctly identify and react to them before the timer runs out.</li>
+                <li>Respond quickly — delays may cost you points.</li>
+                <li>Learn from mistakes with AI-generated feedback at the end.</li>
+            </ul>
+        </div>
+    </div>
+
+</body>
+</html>

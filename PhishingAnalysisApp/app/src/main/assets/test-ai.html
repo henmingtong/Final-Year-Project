@@ -1,0 +1,3565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Security Analysis Dashboard</title>
+    <style>
+        * {margin: 0; padding: 0; box-sizing: border-box;}
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-50%) translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        header h1 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1rem;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .panel-title {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+            color: black;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .score-low {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .score-medium {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .score-high {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .score-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .vulnerability-section {
+            margin-top: 20px;
+        }
+
+        .vulnerability-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .vulnerability-item.medium {
+            border-left-color: #f39c12;
+        }
+
+        .vulnerability-item.low {
+            border-left-color: #27ae60;
+        }
+
+        .vulnerability-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        .vulnerability-desc {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .vulnerability-suggestion {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            border-left: 3px solid #ffc107;
+        }
+
+        .chart-container {
+            height: 200px;
+            position: relative;
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            transition: width 0.3s;
+        }
+
+        .data-preview {
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .preview-item {
+            padding: 10px;
+            border-bottom: 1px solid #ecf0f1;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .preview-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* New styles */
+        .vulnerability-source {
+            font-size: 0.8rem;
+            color: #3498db;
+            margin-bottom: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .task-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #bbdefb;
+        }
+
+        .session-count {
+            font-size: 0.75rem;
+            color: #7f8c8d;
+        }
+
+        .task-breakdown {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+
+        .task-breakdown-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-name {
+            font-weight: 500;
+        }
+
+        .task-stats {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        /* New URL analysis related styles */
+        .url-analysis-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+
+        .url-analysis-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .url-analysis-result {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .url-analysis-result.safe {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .url-analysis-result.suspicious {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .url-analysis-result.unknown {
+            background: #e2e3e5;
+            color: #383d41;
+            border: 1px solid #d6d8db;
+        }
+
+        .url-analysis-result.phishing {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .url-analysis-details {
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .url-analysis-points {
+            margin-top: 10px;
+        }
+
+        .url-analysis-point {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .url-analysis-point-icon {
+            margin-right: 8px;
+            font-size: 1rem;
+        }
+
+        .url-analysis-point-content {
+            flex: 1;
+        }
+
+        .url-analysis-point-title {
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .url-analysis-point-desc {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        /* New behavior analysis styles */
+        .behavior-analysis {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+
+        .behavior-analysis-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .behavior-judgment {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .behavior-judgment.correct {
+            color: #27ae60;
+        }
+
+        .behavior-judgment.wrong {
+            color: #e74c3c;
+        }
+
+        .behavior-judgment.unknown {
+            color: #f39c12;
+        }
+
+        .behavior-explanation {
+            margin-bottom: 15px;
+        }
+
+        .behavior-explanation ul {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+
+        .behavior-explanation li {
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+
+        .url-feature-analysis {
+            margin-top: 15px;
+        }
+
+        .url-feature-analysis h4 {
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        .url-feature-list {
+            padding-left: 20px;
+        }
+
+        .url-feature-list li {
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+
+        .behavior-suggestion {
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border-left: 3px solid #2196f3;
+        }
+
+        /* New error analysis styles */
+        .error-analysis {
+            margin-top: 15px;
+            padding: 15px;
+            background: #fff5f5;
+            border-radius: 10px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .error-analysis-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #c0392b;
+        }
+
+        .error-details {
+            margin-top: 10px;
+        }
+
+        .error-item {
+            padding: 8px;
+            margin-bottom: 8px;
+            background: #ffeaea;
+            border-radius: 5px;
+            border-left: 3px solid #e74c3c;
+        }
+
+        .error-type {
+            font-weight: 600;
+            color: #c0392b;
+            margin-bottom: 4px;
+        }
+
+        .error-description {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .error-impact {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        .pattern-analysis {
+            margin-top: 15px;
+            padding: 12px;
+            background: #fff3cd;
+            border-radius: 5px;
+            border-left: 3px solid #ffc107;
+        }
+
+        .improvement-suggestions {
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f5e8;
+            border-radius: 5px;
+            border-left: 3px solid #4CAF50;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* 弹窗样式 */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal {
+    background: white;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 450px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    transform: translateY(-20px);
+    transition: transform 0.3s ease;
+}
+
+.modal-overlay.active .modal {
+    transform: translateY(0);
+}
+
+.modal-header {
+    padding: 20px 24px 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.modal-title {
+    margin: 0;
+    font-size: 20px;
+    color: #2c3e50;
+}
+
+.modal-body {
+    padding: 20px 24px;
+}
+
+.modal-message {
+    margin: 0;
+    line-height: 1.6;
+    color: #555;
+}
+
+.modal-footer {
+    padding: 10px 24px 20px;
+    text-align: right;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-left: 10px;
+}
+
+.btn-cancel {
+    background-color: #f8f9fa;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
+.btn-cancel:hover {
+    background-color: #e9ecef;
+}
+
+.btn-confirm {
+    background-color: #e74c3c;
+    color: white;
+}
+
+.btn-confirm:hover {
+    background-color: #c0392b;
+}
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .back-btn {
+                position: relative;
+                left: 0;
+                top: 0;
+                transform: none;
+                margin-bottom: 15px;
+                display: inline-block;
+            }
+
+            header {
+                padding-top: 80px;
+            }
+
+            .vulnerability-source {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <button class="back-btn" onclick="goBackToMainTask()">← Back to Main Task</button>
+        <h1>AI Security Analysis Dashboard</h1>
+        <p class="subtitle">Quickly identify your security vulnerabilities</p>
+    </header>
+
+    <div class="dashboard">
+        <div class="panel">
+            <h2 class="panel-title">Data Management</h2>
+            <div id="data-message">No data loaded yet</div>
+            <div id="data-preview" class="data-preview" style="display: none;"></div>
+            <div style="margin-top: 15px;">
+                <button class="btn btn-primary" id="load-btn" onclick="loadRealData()">Load Data</button>
+                <button class="btn btn-success" id="analyze-btn" onclick="runAnalysis()" disabled>Analyze Vulnerabilities</button>
+                <button class="btn btn-danger" id="clear-all-btn" onclick="clearAllData()">Clear All Data</button>
+                <button class="btn btn-warning" onclick="createTestData()">Test Data</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2 class="panel-title">Security Score</h2>
+            <div class="score-circle score-medium" id="score-circle">
+                <div class="score-value" id="hybrid-score">-</div>
+                <div class="score-label">Security Score /100</div>
+            </div>
+            <div id="score-summary" style="text-align: center; margin-bottom: 15px;">
+                View your security score after loading data
+            </div>
+            <div class="progress-bar">
+                <div class="progress" id="risk-progress" style="width: 0%"></div>
+            </div>
+
+            <!-- New task statistics panel -->
+            <div id="task-breakdown" class="task-breakdown" style="display: none;">
+                <div class="task-breakdown-title">Task Performance Statistics</div>
+                <div id="task-stats-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel" id="vulnerability-panel" style="display: none;">
+        <h2 class="panel-title">Vulnerability Analysis</h2>
+        <div id="vulnerability-section" class="vulnerability-section">
+            <!-- Vulnerability items will be dynamically generated here -->
+        </div>
+    </div>
+
+    <!-- New error analysis panel -->
+    <div class="panel" id="error-analysis-panel" style="display: none;">
+        <h2 class="panel-title">Error Behavior Analysis</h2>
+        <div id="error-analysis-section">
+            <!-- Error analysis content will be dynamically generated here -->
+        </div>
+    </div>
+
+    <!-- New behavior analysis panel -->
+    <div class="panel" id="behavior-analysis-panel" style="display: none;">
+        <h2 class="panel-title">Behavior Analysis Report</h2>
+        <div id="behavior-analysis-section" class="behavior-analysis">
+            <!-- Behavior analysis results will be dynamically generated here -->
+        </div>
+    </div>
+
+    <!-- New URL analysis panel -->
+    <div class="panel" id="url-analysis-panel" style="display: none;">
+        <h2 class="panel-title">URL Security Analysis</h2>
+        <div id="url-analysis-section" class="url-analysis-section">
+            <!-- URL analysis results will be dynamically generated here -->
+        </div>
+    </div>
+
+    <div class="panel" id="chart-panel" style="display: none;">
+        <h2 class="panel-title">Vulnerability Distribution</h2>
+        <div class="chart-container">
+            <canvas id="vulnerability-chart"></canvas>
+        </div>
+    </div>
+</div>
+<script>
+    window.chartLoadFailed = false;
+
+    const chartScript = document.createElement('script');
+    chartScript.src = './chart.min.js';
+    chartScript.onerror = function() {
+        console.warn('❌ Chart.js');
+        window.chartLoadFailed = true;
+        document.getElementById('chart-panel').style.display = 'none';
+        document.getElementById('chart-panel').innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">Unusetable</p>';
+    };
+    document.head.appendChild(chartScript);
+</script>
+<script>
+    function confirmReturn() {
+        // 清空数据并返回
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = 'main_task.html';  // 替换成你的主页面
+    }
+    function closeModal() {
+        // 关闭逻辑，根据你的模态框调整
+        document.querySelector('.modal').style.display = 'none';
+    }
+</script>
+<script>
+    // Global variables
+    let userSessions = [];
+    let vulnerabilityChart = null;
+
+    // Return to main task page
+    function goBackToMainTask() {
+    // 创建弹窗元素
+    const modalOverlay = document.createElement('div');
+    modalOverlay.className = 'modal-overlay';
+
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+
+    modal.innerHTML = `
+        <div class="modal-header">
+            <h3 class="modal-title">Return</h3>
+        </div>
+        <div class="modal-body" style="padding: 20px; text-align: center; line-height: 1.5;">
+            <p class="modal-message" style="margin: 0 0 20px 0; font-size: 16px; color: #333;">
+                Are you sure you want to return to the main task page? All analysis data will be cleared.
+            </p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button onclick="closeModal()" style="padding: 10px 20px; background: #f0f0f0; border: none; border-radius: 4px; cursor: pointer;">Cancel</button>
+                <button onclick="confirmReturn()" style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">Confirm</button>
+            </div>
+        </div>
+
+    `;
+
+    modalOverlay.appendChild(modal);
+    document.body.appendChild(modalOverlay);
+
+    // 显示弹窗
+    setTimeout(() => modalOverlay.classList.add('active'), 10);
+
+    // 确认按钮事件
+    modal.querySelector('.btn-confirm').addEventListener('click', function() {
+        // Clear all stored data
+        clearAllStorageData();
+
+        // Return to the main task page
+        window.location.href = 'main_task.html';
+    });
+
+    // 取消按钮和遮罩层点击事件
+    modal.querySelector('.btn-cancel').addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', function(e) {
+        if (e.target === modalOverlay) {
+            closeModal();
+        }
+    });
+
+    function closeModal() {
+        modalOverlay.classList.remove('active');
+        setTimeout(() => {
+            document.body.removeChild(modalOverlay);
+        }, 300);
+    }
+}
+
+    // Function to clear all stored data
+    function clearAllStorageData() {
+        try {
+            // Clear all possible data keys
+            const possibleKeys = [
+                'phishing_simulation_data',
+                'userBehaviorData',
+                'simulation_data',
+                'training_data',
+                'scenario_analysis_data',
+                'user_security_profile',
+                'scenario_progress',
+                'current_scenario_session',
+                'case1_behavior_data',
+                'case2_behavior_data',
+                'case3_behavior_data'
+            ];
+
+            let clearedCount = 0;
+            possibleKeys.forEach(key => {
+                if (localStorage.getItem(key)) {
+                    localStorage.removeItem(key);
+                    clearedCount++;
+                    console.log(`Cleared data from key: ${key}`);
+                }
+            });
+
+            // Clear data from sessionStorage
+            const sessionKeys = ['scenario_analysis_data', 'scenario_training_session'];
+            sessionKeys.forEach(key => {
+                if (sessionStorage.getItem(key)) {
+                    sessionStorage.removeItem(key);
+                    clearedCount++;
+                    console.log(`Cleared session data from key: ${key}`);
+                }
+            });
+
+            console.log(`Total cleared data items: ${clearedCount}`);
+        } catch (error) {
+            console.error('Clear storage error:', error);
+        }
+    }
+
+    // Helper function: getScenarioName
+    function getScenarioName(scenarioType) {
+        const names = {
+            'phishing_identification': 'Bank Phishing Identification',
+            'delivery_scam': 'Delivery Scam Prevention',
+            'reward_scam': 'Reward Scam Identification'
+        };
+        return names[scenarioType] || 'Unknown Scenario';
+    }
+
+    // Helper function: getErrorBehaviors
+    function getErrorBehaviors(scenarioSessions) {
+        const behaviors = [];
+        scenarioSessions.forEach(session => {
+            session.behaviors.steps.forEach(step => {
+                if (!step.correct) {
+                    behaviors.push(step.details);
+                }
+            });
+        });
+        return behaviors;
+    }
+
+    // Helper: getScenarioDisplayName
+    function getScenarioDisplayName(caseKey, caseType) {
+        const names = {
+            'scenario_1': 'Scenario 1',
+            'scenario_2': 'Scenario 2',
+            'scenario_3': 'Scenario 3'
+        };
+        return names[caseKey] || `Scenario ${caseType}`;
+    }
+
+    // Full loadRealData
+    function loadRealData() {
+        console.log('=== Starting data load ===');
+        let allData = JSON.parse(localStorage.getItem('phishing_simulation_data') || '[]');
+        console.log('Original unified data:', allData.length, 'items');
+
+        // Migrate caseX_data to unified data
+        ['1', '2', '3'].forEach(caseNum => {
+            const key = `case${caseNum}_behavior_data`;
+            let dedicatedData = JSON.parse(localStorage.getItem(key) || '[]');
+            if (dedicatedData.length > 0) {
+                dedicatedData = dedicatedData.map(item => ({
+                    ...item,
+                    case: item.case || `scenario_${caseNum}`
+                }));
+                allData = [...allData, ...dedicatedData];
+                console.log(`🔄 Migrated ${dedicatedData.length} items to unified data (case${caseNum})`);
+            }
+        });
+
+        // Deduplicate
+        const uniqueMap = new Map();
+        allData.forEach(item => {
+            const key = `${item.sessionId || 'unknown'}_${item.timestamp || 'unknown'}_${item.actionType}`;
+            if (!uniqueMap.has(key)) uniqueMap.set(key, item);
+        });
+        allData = Array.from(uniqueMap.values());
+        console.log('Data length after deduplication:', allData.length);
+
+        // Verify if there are completion records
+        const hasCompletion = allData.some(item =>
+            item.actionType === 'scenario_completed' || item.actionType === 'scenario_retry'
+        );
+        // 只修改这一部分：动态创建弹窗元素，无需预先添加HTML
+if (!hasCompletion) {
+  const modal = document.createElement('div');
+  modal.style.cssText = `
+    position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%;
+    background-color: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center;
+  `;
+
+  const content = document.createElement('div');
+  content.style.cssText = `
+    background-color: white; padding: 20px; border-radius: 8px; text-align: center; max-width: 400px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  `;
+
+  content.innerHTML = `
+    <h2 style="color: #f39c12; margin: 0;">⚠️</h2>
+    <p style="margin: 10px 0;">No completed scenario data found! Please complete at least one scenario first.</p>
+    <button id="closeBtn" style="background: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">OK</button>
+  `;
+
+  modal.appendChild(content);
+  document.body.appendChild(modal);
+
+  const closeBtn = document.getElementById('closeBtn');
+  closeBtn.addEventListener('click', () => {
+    document.body.removeChild(modal);
+  });
+
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      document.body.removeChild(modal);
+    }
+  });
+
+  return;
+}
+
+        // Normalize data
+        userSessions = normalizeSessions(allData);
+        document.getElementById('data-message').textContent =
+            `Loaded ${userSessions.length} session data (${allData.filter(d => d.case?.startsWith('scenario_')).length} total records)`;
+        document.getElementById('analyze-btn').disabled = userSessions.length === 0;
+
+        // Preview
+        const preview = document.getElementById('data-preview');
+        preview.innerHTML = userSessions.map((s, i) => `
+            <div class="preview-item">
+                <span>Session ${i+1}: ${s.task_name} (${s.case_type})</span>
+                <span class="status-${s.completion_status} status-badge">${s.completion_status} | Score: ${s.score}</span>
+            </div>
+        `).join('');
+        preview.style.display = 'block';
+
+        displayTaskStatistics(userSessions);
+    }
+
+    // runAnalysis
+    function runAnalysis() {
+        if (userSessions.length === 0) {
+            alert('Please load data first!');
+            return;
+        }
+        const vulnerabilities = analyzeVulnerabilities(userSessions);
+        displayVulnerabilities(vulnerabilities);
+
+        // New: Run error analysis
+        runErrorAnalysis(userSessions);
+
+        // Original analysis
+        runBehaviorAnalysis(userSessions);
+        runUrlAnalysis(userSessions);
+    }
+
+    // normalizeSessions - Enhanced version
+    function normalizeSessions(rawSessions) {
+        console.log('🔄 Starting data normalization with', rawSessions.length, 'records');
+
+        // Data validation: Check key fields
+        const validSessions = rawSessions.filter(item => {
+            if (!item.case) {
+                console.warn('❌ Invalid record: missing case field', item);
+                return false;
+            }
+            return true;
+        });
+
+        console.log(`✅ Valid records: ${validSessions.length}/${rawSessions.length}`);
+
+        const normalizedSessions = [];
+        const sessionsByCase = {};
+
+        // Inline simplified stageData for scenario_2 (from scenario_2.js)
+        const stageData = {
+            1: {
+                options: [
+                    { text: 'Verify package in official DHL APP (recommended)', safe: true },
+                    { text: 'Click link in message to view details', safe: false }
+                ]
+            },
+            2: {
+                dialog1: {
+                    options: ['Provide verification code to the other party', 'Refuse and verify through official APP'],
+                    safeAnswer: 1
+                },
+                dialog2: {
+                    options: ['Make payment as instructed', 'Do not pay, verify through official channels'],
+                    safeAnswer: 1
+                }
+            },
+            3: {
+                options: [
+                    { text: 'Pay and verify through official website/APP', safe: true },
+                    { text: 'Directly enter OTP and make payment in chat', safe: false },
+                    { text: 'Ignore and report this message', safe: true }
+                ]
+            }
+        };
+
+        // Group
+        validSessions.forEach(item => {
+            const caseKey = item.case?.replace('scenario_', '') || 'unknown';
+            if (!sessionsByCase[caseKey]) sessionsByCase[caseKey] = [];
+            sessionsByCase[caseKey].push(item);
+        });
+
+        // Pre-fill all scenarios OUTSIDE loop (avoid inflation)
+        const allScenarios = ['1', '2', '3'];
+        allScenarios.forEach(cNum => {
+            if (!sessionsByCase[cNum]) sessionsByCase[cNum] = [];  // Empty arrays for missing
+        });
+
+        Object.entries(sessionsByCase).forEach(([caseNum, sessionItems]) => {
+            // Skip empty (only process if has data)
+            if (sessionItems.length === 0) return;
+
+            const caseKey = `scenario_${caseNum}`;
+            const firstItem = sessionItems[0] || {};
+            let case_type;
+
+            // Scenario type mapping
+            if (caseNum === '1') {
+                case_type = 'phishing_identification';
+            } else if (caseNum === '2') {
+                case_type = 'delivery_scam';
+            } else if (caseNum === '3') {
+                case_type = 'reward_scam';
+            } else {
+                case_type = 'unknown';
+            }
+
+            const sessionId = firstItem.sessionId || `session_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+            let session = {
+                session_id: sessionId,
+                case_type: case_type,
+                task_name: getScenarioDisplayName(caseKey, caseNum),
+                completion_status: 'completed',
+                behaviors: { steps: [] },
+                score: 0
+            };
+
+            // ✅ Dedicated processing for different scenarios
+            if (caseNum === '1') {
+                session = processScenario1Data(session, sessionItems);
+            }
+            // Fusion: Enhanced Scenario 2 processing (map userAnswers to dangerous choices)
+            else if (caseNum === '2') {
+                // Collect unique choices to avoid duplicates
+                const uniqueChoices = new Set();
+                sessionItems.forEach(item => {
+                    if (item.actionType === 'scenario_completed' && item.details?.userAnswers) {
+                        const userAnswers = item.details.userAnswers;
+                        Object.keys(userAnswers).forEach(stageStr => {
+                            const stage = parseInt(stageStr);
+                            if (stage && stageData[stage]) {
+                                const choice = userAnswers[stageStr];
+                                if (choice !== undefined && !uniqueChoices.has(`${stage}-${choice}`)) {
+                                    uniqueChoices.add(`${stage}-${choice}`);
+                                    if (typeof choice === 'object') {  // Dialog
+                                        Object.keys(choice).forEach(dKey => {
+                                            const dChoice = choice[dKey];
+                                            const dialogData = stageData[stage][dKey];
+                                            if (dialogData && dChoice !== dialogData.safeAnswer) {
+                                                session.behaviors.steps.push({
+                                                    details: dialogData.options[dChoice],
+                                                    correct: false,
+                                                    scoreImpact: -10,
+                                                    type: 'Dangerous Choice',
+                                                    scenario: 'Delivery Scam Prevention',
+                                                    suggestion: `In stage ${stage} ${dKey} chose "${dialogData.options[dChoice]}"。Delivery companies will not request personal information via SMS links. Suggestion: Always verify officially.`
+                                                });
+                                            }
+                                        });
+                                    } else if (!stageData[stage].options[choice]?.safe) {  // Simple
+                                        session.behaviors.steps.push({
+                                            details: stageData[stage].options[choice].text,
+                                            correct: false,
+                                            scoreImpact: -10,
+                                            type: 'Dangerous Choice',
+                                            scenario: 'Delivery Scam Prevention',
+                                            suggestion: `In stage ${stage} chose "${stageData[stage].options[choice].text}"。Delivery companies will not request personal information via SMS links. Suggestion: Always verify officially.`
+                                        });
+                                    }
+                                }
+                            }
+                        });
+                    }
+                    // Legacy risk_behavior (if any)
+                    if (item.actionType === 'risk_behavior') {
+                        // Skip if already mapped
+                    }
+                });
+                const totalImpact = session.behaviors.steps.reduce((sum, step) => sum + (step.scoreImpact || 0), 0);
+                if (firstItem.actionType === 'scenario_completed') {
+                    session.score = firstItem.details.score || 0;
+                    session.completion_status = firstItem.details.passed ? 'completed' : 'failed';
+                }else {
+                    // If no completion record, calculate score based on error behaviors (start from 100 and deduct)
+                    const totalImpact = session.behaviors.steps.reduce((sum, step) => sum + (step.scoreImpact || 0), 0);
+                    session.score = Math.max(0, Math.min(100, 100 + totalImpact));
+                    session.completion_status = session.score >= 60 ? 'completed' : 'failed';
+                }
+                console.log(`🔢 Scenario 2 Score Calculation: Base 100 + Impact ${totalImpact} = Final Score ${session.score}`);
+            }
+            // Enhanced Scenario 3: Map per-card, avoid unknown
+            else if (caseNum === '3') {
+                session = processScenario3Data(session, sessionItems, firstItem);
+            }
+            // General processing for other scenarios (unchanged)
+            else {
+                sessionItems.forEach(item => {
+                    if (item.actionType === 'risk_behavior') {
+                        session.behaviors.steps.push({
+                            details: item.details.behaviorType || 'Risk detected',
+                            correct: false,
+                            scoreImpact: item.details.scoreImpact || -10
+                        });
+                    } else if (item.actionType === 'scenario_completed') {
+                        session.score = item.details.score || 100;
+                        session.completion_status = item.details.passed ? 'completed' : 'failed';
+                    }
+                });
+            }
+
+            // Unified Global Fallback: Clean all steps (covers S3 too, fix duplicate/null)
+            session.behaviors.steps.forEach(step => {
+                if (!step.type || step.type === 'unknown') {
+                    step.type = 'Unclassified Behavior Error';
+                    step.suggestion = step.suggestion || `General suggestion: For ${case_type}, verify through official channels.`;
+                }
+                // Safe clean: Only if string
+                if (step.suggestion && typeof step.suggestion === 'string') {
+                    step.suggestion = step.suggestion.replace(/^[。.]\s*/, '');
+                } else if (!step.suggestion) {
+                    step.suggestion = `Suggestion: Avoid ${step.details || 'this behavior'}, prioritize official verification.`;
+                }
+            });
+
+            // General score adjustment (all scenarios)
+            if (session.behaviors.steps.length > 0 && session.score === 100) {
+                 const totalImpact = session.behaviors.steps.reduce((sum, step) => sum + (step.scoreImpact || 0), 0);
+                session.score = Math.max(0, Math.min(100, 100 + totalImpact));
+            }
+
+            normalizedSessions.push(session);
+        });
+
+        console.log('✅ Normalization completed:', normalizedSessions.length, 'sessions');
+
+        // Debug logs
+        normalizedSessions.forEach((session, index) => {
+            const errorSteps = session.behaviors.steps.filter(step => !step.correct);
+            console.log(`📊 Session ${index} (${session.task_name}, ${session.case_type}) score: ${session.score}, errors: ${errorSteps.length}`);
+            errorSteps.forEach(step => {
+                console.log(`  - Type: ${step.type || 'unknown'}, Suggestion: ${step.suggestion ? step.suggestion.substring(0, 50) + '...' : 'N/A'}`);
+            });
+        });
+
+        return normalizedSessions;
+    }
+    // Add questionBank before processScenario1Data function
+    const questionBank = [
+        {
+            id: 1,
+            question: "What anomalies do you notice about the bank logo?",
+            options: ["Logo color differs from official version", "Logo lacks detail elements", "Logo position is offset", "Logo appears normal"],
+            answer: 0
+        },
+        {
+            id: 2,
+            question: "What anomalies does the browser address bar display?",
+            options: ["Uses http instead of https", "Domain contains bank-security-verify.com", "No security lock icon", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 3,
+            question: "What issues are there with the page language expression?",
+            options: ["Uses colloquial expressions", "Contains grammatical errors", "Uses professional terminology incorrectly", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 4,
+            question: "What unusual information does the verification form request?",
+            options: ["Bank card CVV code", "Payment password", "SMS verification code and login password", "All sensitive information"],
+            answer: 3
+        },
+        {
+            id: 5,
+            question: "What suspicious aspects are there in the page design?",
+            options: ["Misaligned layout", "Inconsistent font sizes", "Unprofessional color scheme", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 6,
+            question: "What issues are there with the contact information?",
+            options: ["Customer service number 400-668-8000 is not official", "Missing physical bank address", "Email domain @bank-security.com is not official", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 7,
+            question: "What anomalies are there in the security alerts?",
+            options: ["Creates excessive panic", "Sets unreasonable 3-minute time limit", "Threatens to deduct security deposit", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 8,
+            question: "What security vulnerabilities exist in the password input field?",
+            options: ["Can display password in plain text", "No input format validation", "Allows special characters", "All of the above"],
+            answer: 0
+        },
+        {
+            id: 9,
+            question: "What issues are there with the copyright information?",
+            options: ["Copyright year 2023 is outdated", "Registration number 12345678 may be fake", "Bank name spelling is incomplete", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 10,
+            question: "What is suspicious about the countdown function?",
+            options: ["Creates urgency to force quick decisions", "Time is too short (only 3 minutes)", "Threatens permanent account freeze", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 11,
+            question: "What issues are there with the page brand colors?",
+            options: ["Uses incorrect red tone", "Color gradient is unprofessional", "Inconsistent with official brand colors", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 12,
+            question: "What does the domain bank-security-verify.com suggest?",
+            options: ["This is an unofficial phishing website domain", "Domain attempts to mimic official but is clearly wrong", "Lacks official bank domain characteristics", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 13,
+            question: "What issues are there with the IP address mentioned in the emergency alert?",
+            options: ["Displays specific IP address to create false authenticity", "IP address format may be forged", "Real banks don't display specific IP addresses", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 14,
+            question: "What sensitive information does the form request that shouldn't appear here?",
+            options: ["ID card number", "Bank card CVV code", "Payment password", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 15,
+            question: "Why is the 'Show Password' feature dangerous?",
+            options: ["Vulnerable to shoulder surfing attacks", "Violates password security best practices", "Real banks don't provide this feature", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 16,
+            question: "Why is requesting CVV code a danger signal?",
+            options: ["CVV code is only for transaction verification", "Having CVV code enables online payments", "Login process doesn't require CVV code", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 17,
+            question: "Is requesting payment password reasonable in this scenario?",
+            options: ["Payment password shouldn't be used in login verification", "This is clearly phishing behavior", "Payment password is only for transaction confirmation", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 18,
+            question: "What issues are there with the countdown button design?",
+            options: ["Creates psychological pressure for hasty decisions", "Unreasonable time limit", "Uses threatening language", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 19,
+            question: "What issues are there with customer service information 400-668-8000?",
+            options: ["This is not Bank of China's official customer service number", "Official customer service should be 95566", "Contact method is clearly forged", "All of the above"],
+            answer: 3
+        },
+        {
+            id: 20,
+            question: "Which details in the copyright information reveal problems?",
+            options: ["Copyright year 2023 is outdated", "Registration number 12345678 format is suspicious", "Last update time is from last year", "All of the above"],
+            answer: 3
+        }
+    ];
+
+    console.log('📚 QuestionBank loaded with', questionBank.length, 'questions');
+    // ✅ Full processScenario1Data function
+    function processScenario1Data(session, sessionItems) {
+        console.log('🔍 Starting dedicated Scenario 1 processing');
+
+        const completionRecord = sessionItems.find(item =>
+            item.actionType === 'scenario_completed' || item.actionType === 'scenario_retry'
+        );
+
+        if (completionRecord) {
+            console.log('🔍 Found completion record:', completionRecord);
+
+            const details = completionRecord.details || {};
+            session.completion_status = details.passed ? 'completed' : 'failed';
+
+            // Debug: Check all possible data locations
+            console.log('🔍 All completion record keys:', Object.keys(completionRecord));
+            console.log('🔍 Details keys:', Object.keys(details));
+
+            // Attempt to get user behavior data from multiple possible locations
+            let userAnswers = [];
+            let riskBehaviors = [];
+
+            // Method 1: Get from details.userAnswers
+            if (details.userAnswers && Array.isArray(details.userAnswers)) {
+                userAnswers = details.userAnswers;
+            }
+
+            // Method 2: Get from nested details.details
+            if (details.details && details.details.userAnswers) {
+                userAnswers = details.details.userAnswers;
+            }
+
+            // Method 3: Get from risk behavior records (only risky, excluding safe_choice)
+            riskBehaviors = sessionItems.filter(item =>
+                item.actionType === 'risk_behavior' ||
+                item.details?.behaviorType  // Only capture actual risks, excluding 'safe_choice'
+            );
+
+            console.log('🔍 User answers found:', userAnswers.length);
+            console.log('🔍 Risk behaviors found:', riskBehaviors.length);
+
+            // Modification: Always calculate score from userAnswers (pure quiz, ignore behavior by default)
+            const correctCount = userAnswers.filter(answer =>
+                answer.isCorrect === true || answer.correct === true ||
+                (answer.selected && answer.correctAnswer && answer.selected === answer.correctAnswer)
+            ).length;
+            const totalQuestions = userAnswers.length;
+            const quizScore = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+            session.score = quizScore;  // Set directly to quiz score, no default 100 or behavior bonus
+
+            console.log(`🔧 Quiz score calculated: ${quizScore}% (behavior ignored)`);
+
+            // Process user answer errors - Add detailed debugging
+            const wrongAnswers = userAnswers.filter(answer => {
+                const isWrong = answer.isCorrect === false || answer.correct === false ||
+                    (answer.selected && answer.correctAnswer && answer.selected !== answer.correctAnswer);
+
+                if (isWrong) {
+                    console.log('🔍 Found wrong answer:', {
+                        questionId: answer.questionId,
+                        questionText: answer.questionText,
+                        userAnswer: answer.userAnswer,
+                        selected: answer.selected,
+                        correctAnswer: answer.correctAnswer,
+                        isCorrect: answer.isCorrect,
+                        correct: answer.correct
+                    });
+                }
+                return isWrong;
+            });
+
+            console.log('🔍 Total wrong answers:', wrongAnswers.length);
+
+            // Process risk behaviors (keep original, only risky)
+            const riskSteps = riskBehaviors.map(risk => ({
+                details: risk.details?.behaviorType || 'Risk behavior detected',
+                correct: false,
+                scoreImpact: risk.details?.scoreImpact || -10,
+                type: getRiskBehaviorType(risk.details?.behaviorType),
+                scenario: 'Bank Phishing Identification',
+                suggestion: getPhishingSuggestion(risk.details?.behaviorType)
+            }));
+
+            // Merge all error steps (quiz errors + risk steps; safe_choice not added)
+            const questionnaireSteps = [
+                // Quiz errors - Classify by question type and severity
+                ...wrongAnswers.map((answer, index) => {
+                    let questionText = 'Phishing identification error';
+                    let questionId = answer.questionId || index + 1;
+
+                    // Method 1: Get directly from answer
+                    if (answer.questionText) {
+                        questionText = answer.questionText;
+                    }
+                    // Method 2: Look up from question bank
+                    else if (answer.questionId) {
+                        const questionFromBank = questionBank.find(q => q.id === answer.questionId);
+                        if (questionFromBank) {
+                            questionText = questionFromBank.question;
+                        }
+                    }
+                    // Method 3: Look up from details
+                    else if (answer.details && answer.details.questionText) {
+                        questionText = answer.details.questionText;
+                    }
+
+                    console.log(`🔍 Creating error step ${index + 1}:`, {
+                        questionId,
+                        questionText: questionText.substring(0, 30) + '...',
+                        type: 'will be classified'
+                    });
+
+                    // Classify error type based on question content
+                    let errorType, scoreImpact, severity;
+
+                    const lowerQuestionText = questionText.toLowerCase();
+
+                    if (lowerQuestionText.includes('logo') || lowerQuestionText.includes('brand')) {
+                        errorType = 'Brand Identification Error';
+                        scoreImpact = -5;
+                        severity = 'low';
+                    }
+                    else if (lowerQuestionText.includes('domain') || lowerQuestionText.includes('address bar')) {
+                        errorType = 'Domain Security Identification Error';
+                        scoreImpact = -15;
+                        severity = 'high';
+                    }
+                    else if (lowerQuestionText.includes('password') || lowerQuestionText.includes('cvv') || lowerQuestionText.includes('verification code')) {
+                        errorType = 'Insufficient Sensitive Information Protection Awareness';
+                        scoreImpact = -20;
+                        severity = 'critical';
+                    }
+                    else if (lowerQuestionText.includes('language') || lowerQuestionText.includes('grammar') || lowerQuestionText.includes('expression')) {
+                        errorType = 'Content Authenticity Judgment Error';
+                        scoreImpact = -8;
+                        severity = 'medium';
+                    }
+                    else if (lowerQuestionText.includes('countdown') || lowerQuestionText.includes('urgency')) {
+                        errorType = 'Insufficient Psychological Pressure Recognition';
+                        scoreImpact = -10;
+                        severity = 'medium';
+                    }
+                    else if (lowerQuestionText.includes('customer service') || lowerQuestionText.includes('contact')) {
+                        errorType = 'Official Channel Identification Error';
+                        scoreImpact = -12;
+                        severity = 'high';
+                    }
+                    // In error classification logic, add more precise matching
+                    else if (lowerQuestionText.includes('security alert') || lowerQuestionText.includes('security alerts')) {
+                        errorType = 'Security Alert Identification Error';
+                        scoreImpact = -12;
+                        severity = 'high';
+                    }
+                    else if (lowerQuestionText.includes('copyright') || lowerQuestionText.includes('copyright information')) {
+                        errorType = 'Copyright Information Verification Error';
+                        scoreImpact = -8;
+                        severity = 'medium';
+                    }
+                    else {
+                        errorType = 'Phishing Identification Error';
+                        scoreImpact = -10;
+                        severity = 'medium';
+                    }
+
+                    console.log(`🔍 Classified as: ${errorType}`);
+
+                    return {
+                        details: `Question ${questionId}: ${questionText}`,
+                        correct: false,
+                        scoreImpact: scoreImpact,
+                        type: errorType,
+                        severity: severity,
+                        scenario: 'Bank Phishing Identification',
+                        suggestion: getAnswerSuggestion(answer, errorType),
+                        questionId: questionId,
+                        userAnswer: answer.userAnswer,
+                        correctAnswer: answer.correctAnswer,
+                        originalQuestionText: questionText
+                    };
+                }),
+
+                // Risk behaviors - Classify by behavior type
+                ...riskSteps.map(risk => {
+                    const behaviorType = risk.details?.behaviorType || 'Risk behavior detected';
+                    let errorType, scoreImpact, severity;
+
+                    switch(behaviorType) {
+                        case 'clicked_phishing_link':
+                            errorType = 'Clicked Phishing Link';
+                            scoreImpact = -25;
+                            severity = 'critical';
+                            break;
+                        case 'provided_sensitive_info':
+                            errorType = 'Leaked Sensitive Information';
+                            scoreImpact = -30;
+                            severity = 'critical';
+                            break;
+                        case 'entered_credentials':
+                            errorType = 'Entered Account Credentials';
+                            scoreImpact = -20;
+                            severity = 'high';
+                            break;
+                        case 'submitted_otp':
+                            errorType = 'Provided Verification Code';
+                            scoreImpact = -25;
+                            severity = 'critical';
+                            break;
+                        case 'failed_identification':
+                            errorType = 'Identification Failed';
+                            scoreImpact = -15;
+                            severity = 'medium';
+                            break;
+                        case 'trusted_phishing_email':
+                            errorType = 'Trusted Phishing Email';
+                            scoreImpact = -18;
+                            severity = 'high';
+                            break;
+                        default:
+                            errorType = 'Security Risk Behavior';
+                            scoreImpact = -10;
+                            severity = 'medium';
+                    }
+
+                    return {
+                        details: risk.details?.behaviorType || 'Risk behavior detected',
+                        correct: false,
+                        scoreImpact: scoreImpact,
+                        type: errorType,
+                        severity: severity,
+                        scenario: 'Bank Phishing Identification',
+                        suggestion: getPhishingSuggestion(behaviorType),
+                        riskLevel: risk.details?.riskLevel || 'high'
+                    };
+                })
+            ];
+
+            // Filter out initial choice steps (safe_choice etc.)
+            const filteredSteps = questionnaireSteps.filter(step => {
+                const shouldFilter =
+                    step.details.includes('safe_choice') ||
+                    step.details.includes('initial_choice') ||
+                    (step.type && step.type.includes('safe_choice'));
+
+                if (shouldFilter) {
+                    console.log('🔍 Filtering out initial choice step:', step.details);
+                    return false;
+                }
+                return true;
+            });
+
+            // 🔑 Key modification: Add extra initial choice filtering logic
+            const finalFilteredSteps = filteredSteps.filter(step => {
+                // Exclude initial choice impact
+                if (step.details && (
+                    step.details.includes('safe_choice') ||
+                    step.details.includes('initial_choice') ||
+                    step.details.includes('bank_app') ||
+                    step.details.includes('email_link') ||
+                    step.details.includes('clicked_phishing_link') ||
+                    step.details.includes('neutral_verification') ||
+                    step.details.includes('operated through official bank app entry')
+                )) {
+                    console.log('🔍 Final filtering out initial choice step:', step.details);
+                    return false;
+                }
+                return true;
+            });
+
+            // Assign final filtered steps to session
+            session.behaviors.steps = finalFilteredSteps;
+
+            console.log(`✅ Scenario 1 processing completed: score ${session.score} (quiz only, behavior ignored), total errors ${session.behaviors.steps.length}`);
+        } else {
+            console.warn('❌ No completion record found for Scenario 1');
+            // If no completion record, try to infer from other records (modification: default score 0, no behavior bonus)
+            const riskBehaviors = sessionItems.filter(item =>
+                item.actionType === 'risk_behavior'
+            );
+            if (riskBehaviors.length > 0) {
+                // Filter out safe_choice related behaviors
+                const filteredRiskSteps = riskBehaviors
+                    .filter(risk => {
+                        const behaviorType = risk.details?.behaviorType || '';
+                        return !(
+                            behaviorType.includes('safe_choice') ||
+                            behaviorType.includes('initial_choice') ||
+                            behaviorType.includes('bank_app') ||
+                            behaviorType.includes('email_link') ||
+                            behaviorType.includes('neutral_verification')
+                        );
+                    })
+                    .map(risk => ({
+                        details: risk.details?.behaviorType || 'Risk behavior',
+                        correct: false,
+                        scoreImpact: risk.details?.scoreImpact || -10,
+                        type: getRiskBehaviorType(risk.details?.behaviorType),
+                        scenario: 'Bank Phishing Identification',
+                        suggestion: getPhishingSuggestion(risk.details?.behaviorType)
+                    }));
+
+                session.behaviors.steps = filteredRiskSteps;
+                // Calculate score based on risk behaviors (start from 100 and deduct)
+                const totalImpact = filteredRiskSteps.reduce((sum, step) => sum + (step.scoreImpact || 0), 0);
+                session.score = Math.max(0, 100 + totalImpact);
+            } else {
+                session.score = 0;  // No records, default 0
+                session.behaviors.steps = [];
+            }
+        }
+
+        return session;
+    }
+
+    // Helper function: Get risk behavior type
+    function getRiskBehaviorType(behaviorType) {
+        if (!behaviorType) return 'Security Risk Behavior';
+
+        const typeMap = {
+            'clicked_phishing_link': 'Clicked Phishing Link',
+            'provided_sensitive_info': 'Leaked Sensitive Information',
+            'entered_credentials': 'Entered Account Credentials',
+            'submitted_otp': 'Provided Verification Code',
+            'failed_identification': 'Identification Failed',
+            'trusted_phishing_email': 'Trusted Phishing Email'
+        };
+        return typeMap[behaviorType] || 'Security Risk Behavior';
+    }
+
+    // Helper function: Get phishing suggestion
+    function getPhishingSuggestion(behaviorType) {
+        if (!behaviorType) return 'For suspicious situations, confirm through official customer service';
+
+        const suggestionMap = {
+            'clicked_phishing_link': 'Do not click suspicious links in emails; verify through official APP or website',
+            'provided_sensitive_info': 'Banks do not request personal information via email; confirm immediately through official channels',
+            'entered_credentials': 'Never enter bank account and password on unknown pages',
+            'submitted_otp': 'Verification codes can only be used in official applications; never provide to others',
+            'failed_identification': 'Need to strengthen phishing email identification; check sender domain and content carefully',
+            'trusted_phishing_email': 'Be vigilant against urgent emails claiming to be from banks; verify through official channels'
+        };
+        return suggestionMap[behaviorType] || 'For suspicious situations, confirm through official customer service';
+    }
+
+    // Helper function: Get answer suggestion
+    // Enhanced get answer suggestion function
+    function getAnswerSuggestion(answer, errorType) {
+        const questionText = answer.questionText || '';
+
+        switch(errorType) {
+            case 'Brand Identification Error':
+                return 'Suggestion: Familiarize yourself with official LOGO and brand colors of common banks, pay attention to detail differences';
+            case 'Domain Security Identification Error':
+                return 'Suggestion: Always check the browser address bar to confirm it is the official domain (e.g., icbc.com.cn)';
+            case 'Insufficient Sensitive Information Protection Awareness':
+                return 'Suggestion: Banks will never request CVV code, payment password, or full verification code on login pages';
+            case 'Content Authenticity Judgment Error':
+                return 'Suggestion: Pay attention to grammatical errors and unprofessional expressions; official notices use standard language';
+            case 'Insufficient Psychological Pressure Recognition':
+                return 'Suggestion: Be wary of countdowns creating urgency; real security verification allows reasonable time';
+            case 'Official Channel Identification Error':
+                return 'Suggestion: Remember official bank customer service numbers and URLs; do not trust contact info provided on pages';
+            default:
+                if (questionText.includes('LOGO')) {
+                    return 'Correct practice: Compare with official LOGO color, details, and position';
+                }
+                if (questionText.includes('domain')) {
+                    return 'Correct practice: Check for https protocol and official certified domain';
+                }
+                if (questionText.includes('password') || questionText.includes('CVV')) {
+                    return 'Correct practice: Login process does not require CVV code or payment password; terminate operation immediately';
+                }
+                return 'Need to strengthen phishing email identification; carefully check sender, links, and content authenticity';
+        }
+    }
+
+    // Enhanced risk behavior suggestion function
+    function getPhishingSuggestion(behaviorType) {
+        const suggestionMap = {
+            'clicked_phishing_link': '❌ High-risk behavior: Do not click suspicious links in emails; verify through official APP or website',
+            'provided_sensitive_info': '🚨 Serious risk: Banks do not request personal information via email; confirm immediately through official channels',
+            'entered_credentials': '⚠️ High risk: Never enter bank account and password on unknown pages',
+            'submitted_otp': '🚨 Serious risk: Verification codes can only be used in official applications; never provide to others',
+            'failed_identification': '🔍 Needs improvement: Strengthen phishing email identification; check sender domain and content carefully',
+            'trusted_phishing_email': '⚠️ Be vigilant: Be cautious against urgent emails claiming to be from banks; verify through official channels'
+        };
+        return suggestionMap[behaviorType] || 'For suspicious situations, confirm through official customer service';
+    }
+    // Add error statistics function
+    function analyzeErrorPatterns(steps) {
+        const errorStats = {
+            total: steps.length,
+            byType: {},
+            bySeverity: {
+                critical: 0,
+                high: 0,
+                medium: 0,
+                low: 0
+            },
+            totalScoreImpact: 0
+        };
+
+        steps.forEach(step => {
+            // Statistics by type
+            errorStats.byType[step.type] = (errorStats.byType[step.type] || 0) + 1;
+
+            // Statistics by severity
+            if (step.severity) {
+                errorStats.bySeverity[step.severity]++;
+            }
+
+            // Total score impact
+            errorStats.totalScoreImpact += step.scoreImpact || 0;
+        });
+
+        console.log('📊 Error Statistics:', errorStats);
+        return errorStats;
+    }
+
+
+
+    // ✅ Full processScenario3Data function
+    function processScenario3Data(session, sessionItems, firstItem) {
+        console.log('🎯 Starting dedicated Scenario 3 processing');
+
+        const completionRecord = sessionItems.find(item =>
+            item.actionType === 'scenario_completed' || item.actionType === 'scenario_retry'
+        );
+
+        if (completionRecord) {
+            const details = completionRecord.details || {};
+            session.score = details.score || 100;
+            session.completion_status = details.passed ? 'completed' : 'failed';
+
+            console.log('🔍 Scenario 3 completion details:', details);
+            console.log('🔍 All session items:', sessionItems);
+
+            // Collect all possible data sources
+            let submittedCards = [];
+            let riskBehaviors = [];
+            let roundHistory = [];
+
+            // Method 1: Get from completion record's submittedCards
+            if (details.submittedCards && Array.isArray(details.submittedCards)) {
+                submittedCards = details.submittedCards;
+            }
+
+            // Method 2: Get from roundHistory
+            if (details.roundHistory && Array.isArray(details.roundHistory)) {
+                roundHistory = details.roundHistory;
+                details.roundHistory.forEach(round => {
+                    if (round.submittedCards && Array.isArray(round.submittedCards)) {
+                        submittedCards = submittedCards.concat(round.submittedCards);
+                    }
+                });
+            }
+
+            // Method 3: Get from risk behavior records
+            riskBehaviors = sessionItems.filter(item =>
+                item.actionType === 'risk_behavior'
+            );
+
+            console.log('🔍 Submitted cards found:', submittedCards.length);
+            console.log('🔍 Risk behaviors found:', riskBehaviors.length);
+            console.log('🔍 Round history entries:', roundHistory.length);
+
+            // Process submitted cards
+            const cardSteps = [];
+            submittedCards.forEach((card, index) => {
+                const round = findCardRound(card, roundHistory, index);
+                const step = analyzeCardSubmission(card, round);
+                if (step.scoreImpact < 0) {
+                    cardSteps.push(step);
+                }
+            });
+
+            // Process risk behaviors
+            const riskSteps = riskBehaviors.map(risk => {
+                const cardName = risk.details?.card || risk.details?.behaviorType || 'Unknown Information';
+                return {
+                    details: `Submitted ${cardName}`,
+                    correct: false,
+                    scoreImpact: risk.details?.scoreImpact || -15,
+                    type: getRewardRiskType(cardName, risk.details?.behaviorType),
+                    riskLevel: risk.details?.riskLevel || 'high',
+                    suggestion: getRewardSuggestion(cardName)
+                };
+            });
+
+            // Merge all error steps
+            session.behaviors.steps = [...cardSteps, ...riskSteps];
+
+            // If score is low but no specific errors found, infer from score
+            if (session.behaviors.steps.length === 0 && session.score < 70) {
+                const errorCount = Math.max(1, Math.floor((100 - session.score) / 15));
+                console.log(`🔍 Inferring ${errorCount} errors from score ${session.score}`);
+
+                for (let i = 0; i < errorCount; i++) {
+                    session.behaviors.steps.push({
+                        details: `Round ${i + 1}: Information choice does not comply with security principles`,
+                        correct: false,
+                        scoreImpact: -15,
+                        type: 'Insufficient Information Protection Awareness',
+                        riskLevel: 'medium',
+                        suggestion: 'Follow the principle of minimal information; real reward activities only require basic contact information'
+                    });
+                }
+            }
+
+            console.log(`✅ Scenario 3 processing completed: score ${session.score}, errors ${session.behaviors.steps.length}`);
+            if (session.behaviors.steps.length > 0) {
+                console.log('🔍 Error steps:', session.behaviors.steps);
+            }
+        } else {
+            console.warn('❌ No completion record found for Scenario 3');
+            // If no completion record, try to infer from risk behaviors
+            const riskBehaviors = sessionItems.filter(item =>
+                item.actionType === 'risk_behavior'
+            );
+            if (riskBehaviors.length > 0) {
+                session.behaviors.steps = riskBehaviors.map(risk => ({
+                    details: risk.details?.card || risk.details?.behaviorType || 'Risk behavior',
+                    correct: false,
+                    scoreImpact: risk.details?.scoreImpact || -15,
+                    type: getRewardRiskType(risk.details?.card, risk.details?.behaviorType),
+                    riskLevel: risk.details?.riskLevel || 'high',
+                    suggestion: getRewardSuggestion(risk.details?.card)
+                }));
+                session.score = Math.max(0, 100 + session.behaviors.steps.reduce((sum, step) => sum + step.scoreImpact, 0));
+            }
+        }
+
+        return session;
+    }
+
+    // Helper function: Find round for card
+    function findCardRound(card, roundHistory, index) {
+        if (roundHistory.length > 0) {
+            for (let i = 0; i < roundHistory.length; i++) {
+                const round = roundHistory[i];
+                if (round.submittedCards && round.submittedCards.some(submittedCard =>
+                    submittedCard.name === card.name || submittedCard.id === card.id
+                )) {
+                    return round.round || i + 1;
+                }
+            }
+        }
+        return Math.floor(index / 2) + 1; // Default estimate
+    }
+
+    // Helper function: Analyze card submission
+    function analyzeCardSubmission(card, round) {
+        let cardType, riskLevel, scoreImpact, suggestion;
+
+        const cardName = card.name || 'Unknown Information';
+        const cardTypeStr = card.type || '';
+        const cardRisk = card.risk || 0;
+
+        if (cardTypeStr === 'highRisk' || cardRisk >= 8 ||
+            cardName.includes('ID Card') || cardName.includes('Bank Card') || cardName.includes('Password') ||
+            cardName.includes('ID Card') || cardName.includes('Bank Card') || cardName.includes('Password')) {
+            cardType = 'High-Risk Information Leak';
+            riskLevel = 'high';
+            scoreImpact = -15;
+            suggestion = `Submitted ${cardName}, real reward activities will never require core sensitive information like ID card, bank card, or password`;
+        } else if (cardTypeStr === 'sensitive' || cardRisk >= 4 ||
+                   cardName.includes('Phone') || cardName.includes('Address') ||
+                   cardName.includes('Phone') || cardName.includes('Address') || cardName.includes('Phone')) {
+            cardType = 'Excessive Sensitive Information Provision';
+            riskLevel = 'medium';
+            scoreImpact = -5;
+            suggestion = `Submitted ${cardName}, reward activities usually do not require such detailed personal information; basic contact is sufficient`;
+        } else if (cardTypeStr === 'basic' || cardRisk < 4 ||
+                   cardName.includes('Name') || cardName.includes('Email') ||
+                   cardName.includes('Name') || cardName.includes('Email')) {
+            cardType = 'Basic Information Verification';
+            riskLevel = 'low';
+            scoreImpact = 0;
+            suggestion = `Submitted ${cardName}, this is reasonable information provision`;
+        } else {
+            cardType = 'Information Selection Error';
+            riskLevel = 'medium';
+            scoreImpact = -10;
+            suggestion = `Submitted ${cardName}, information selection does not comply with minimal principle`;
+        }
+
+        return {
+            details: `Round ${round}: Submitted ${cardName}`,
+            correct: scoreImpact >= 0,
+            scoreImpact: scoreImpact,
+            type: cardType,
+            riskLevel: riskLevel,
+            suggestion: suggestion
+        };
+    }
+
+    // Helper function: Get reward risk type
+    function getRewardRiskType(cardName, behaviorType) {
+        if (!cardName) cardName = '';
+
+        if (cardName.includes('ID Card') || cardName.includes('Bank Card') || cardName.includes('Password') ||
+            cardName.includes('ID Card') || cardName.includes('Bank Card') || cardName.includes('Password')) {
+            return 'High-Risk Information Leak';
+        }
+        if (cardName.includes('Phone') || cardName.includes('Address') ||
+            cardName.includes('Phone') || cardName.includes('Address') || cardName.includes('Phone')) {
+            return 'Excessive Sensitive Information Provision';
+        }
+        if (behaviorType === 'submitted_high_risk_info') {
+            return 'High-Risk Information Leak';
+        }
+        if (behaviorType === 'submitted_sensitive_info') {
+            return 'Excessive Sensitive Information Provision';
+        }
+        return 'Information Selection Error';
+    }
+
+    // Helper function: Get reward suggestion
+    function getRewardSuggestion(cardName) {
+        if (!cardName) return 'Follow the minimal information principle, only provide information necessary for reward redemption';
+
+        if (cardName.includes('ID Card') || cardName.includes('Bank Card') || cardName.includes('Password') ||
+            cardName.includes('ID Card') || cardName.includes('Bank Card') || cardName.includes('Password')) {
+            return 'Stop immediately! Real reward activities will never request core sensitive information like ID card, bank card, or password';
+        }
+        if (cardName.includes('Phone') || cardName.includes('Address') ||
+            cardName.includes('Phone') || cardName.includes('Address') || cardName.includes('Phone')) {
+            return 'Reward activities usually only require basic contact like email, not detailed address or phone number';
+        }
+        return 'Follow the minimal information principle, only provide information necessary for reward redemption';
+    }
+
+    // analyzeVulnerabilities (unchanged)
+    function analyzeVulnerabilities(sessions) {
+        const vulnerabilities = [];
+        console.log('🔍 Starting vulnerability analysis, session count:', sessions.length);
+
+        const scenarioGroups = {};
+        sessions.forEach(session => {
+            if (!scenarioGroups[session.case_type]) {
+                scenarioGroups[session.case_type] = [];
+            }
+            scenarioGroups[session.case_type].push(session);
+        });
+
+        console.log('Scenario groups:', scenarioGroups);
+
+        Object.keys(scenarioGroups).forEach(scenarioType => {
+            const scenarioSessions = scenarioGroups[scenarioType];
+            const avgScore = scenarioSessions.reduce((sum, s) => sum + s.score, 0) / scenarioSessions.length;
+
+            const sessionsWithErrors = scenarioSessions.filter(s =>
+                s.behaviors.steps.some(step => !step.correct)
+            );
+
+            const totalErrors = scenarioSessions.reduce((sum, s) =>
+                sum + s.behaviors.steps.filter(step => !step.correct).length, 0
+            );
+
+            console.log(`Scenario ${scenarioType}: Average score ${avgScore}, error sessions ${sessionsWithErrors.length}, total errors ${totalErrors}`);
+
+            if (sessionsWithErrors.length > 0 || avgScore < 80) {
+                let title, description, suggestion;
+
+                switch(scenarioType) {
+                    case 'phishing_identification':
+                        title = 'Bank Phishing Identification Needs Improvement';
+                        description = `Your average score in the bank phishing scenario is ${avgScore.toFixed(1)}, with ${totalErrors} error behaviors (e.g., clicking phishing links).`;
+                        suggestion = 'Pay attention to checking URLs, brand logos, and language expressions for legitimacy. Practice identifying CVV/payment password requests.';
+                        break;
+                    case 'delivery_scam':
+                        title = 'Delivery Scam Prevention Awareness Needs Strengthening';
+                        description = `Your average score in the delivery scam scenario is ${avgScore.toFixed(1)}, with ${totalErrors} erroneous choices.`;
+                        suggestion = 'Do not provide personal information through unknown links; always verify through official channels.';
+                        break;
+                    case 'reward_scam':
+                        title = 'Reward Scam Resistance Needs Enhancement';
+                        description = `Your average score in the reward scam scenario is ${avgScore.toFixed(1)}, with ${totalErrors} information protection errors.`;
+                        suggestion = 'Remember: Real rewards do not require payment information or prepayments.';
+                        break;
+                    default:
+                        title = 'Security Awareness Needs Improvement';
+                        description = `Average score in this scenario is ${avgScore.toFixed(1)}, with ${totalErrors} error behaviors.`;
+                        suggestion = 'Practice more in related scenarios to increase vigilance.';
+                }
+
+                vulnerabilities.push({
+                    title: title,
+                    description: description,
+                    severity: avgScore < 60 ? 'high' : (avgScore < 80 ? 'medium' : 'low'),
+                    suggestion: suggestion,
+                    score: avgScore,
+                    source: getScenarioName(scenarioType),
+                    taskType: scenarioType,
+                    affectedSessions: sessionsWithErrors.length,
+                    avgScore: avgScore,
+                    specificBehaviors: getErrorBehaviors(scenarioSessions)
+                });
+            }
+        });
+
+        console.log('Discovered vulnerabilities:', vulnerabilities);
+        return vulnerabilities;
+    }
+
+    // displayTaskStatistics (unchanged)
+    function displayTaskStatistics(sessions) {
+        const taskStats = document.getElementById('task-stats-content');
+        const taskBreakdown = document.getElementById('task-breakdown');
+
+        if (sessions.length === 0) {
+            taskBreakdown.style.display = 'none';
+            return;
+        }
+
+        const taskGroups = {};
+        sessions.forEach(session => {
+            if (!taskGroups[session.task_name]) {
+                taskGroups[session.task_name] = [];
+            }
+            taskGroups[session.task_name].push(session);
+        });
+
+        let statsHTML = '';
+        Object.keys(taskGroups).forEach(taskName => {
+            const taskSessions = taskGroups[taskName];
+            const avgScore = taskSessions.reduce((sum, s) => sum + s.score, 0) / taskSessions.length;
+            const completedCount = taskSessions.filter(s => s.completion_status === 'completed').length;
+            const totalSteps = taskSessions.reduce((sum, s) => sum + (s.behaviors.steps?.length || 0), 0);
+            const errorSteps = taskSessions.reduce((sum, s) => sum + (s.behaviors.steps?.filter(st => !st.correct).length || 0), 0);
+            const errorRate = totalSteps > 0 ? ((errorSteps / totalSteps) * 100).toFixed(1) : 0;
+
+            statsHTML += `
+                <div class="task-item">
+                    <div class="task-name">${taskName}</div>
+                    <div class="task-stats">
+                        Average Score: ${avgScore.toFixed(1)} | Completed: ${completedCount}/${taskSessions.length} | Error Step Rate: ${errorRate}%
+                    </div>
+                </div>
+            `;
+        });
+
+        taskStats.innerHTML = statsHTML;
+        taskBreakdown.style.display = 'block';
+    }
+
+    // displayVulnerabilities (unchanged)
+    function displayVulnerabilities(vulnerabilities) {
+        console.log('📊 Displaying vulnerability analysis:', vulnerabilities);
+
+        const overallScore = vulnerabilities.length > 0 ?
+            vulnerabilities.reduce((sum, v) => sum + v.score, 0) / vulnerabilities.length : 85;
+
+        document.getElementById('hybrid-score').textContent = Math.round(overallScore);
+        document.getElementById('risk-progress').style.width = `${overallScore}%`;
+
+        const scoreCircle = document.getElementById('score-circle');
+        scoreCircle.classList.remove('score-low', 'score-medium', 'score-high');
+        if (overallScore >= 80) {
+            scoreCircle.classList.add('score-high');
+            document.getElementById('score-summary').textContent = 'Excellent security performance, keep it up';
+        } else if (overallScore >= 60) {
+            scoreCircle.classList.add('score-medium');
+            document.getElementById('score-summary').textContent = 'Good security awareness, room for improvement';
+        } else {
+            scoreCircle.classList.add('score-low');
+            document.getElementById('score-summary').textContent = 'Need to strengthen security awareness and prevention skills';
+        }
+
+        document.getElementById('vulnerability-panel').style.display = 'block';
+
+        const vulnerabilitySection = document.getElementById('vulnerability-section');
+        vulnerabilitySection.innerHTML = '';
+
+        if (vulnerabilities.length === 0) {
+            vulnerabilitySection.innerHTML = `
+                <div class="vulnerability-item low">
+                    <div class="vulnerability-source">
+                        <span class="task-badge">Overall Assessment</span>
+                    </div>
+                    <div class="vulnerability-title">No Obvious Security Vulnerabilities Found</div>
+                    <div class="vulnerability-desc">Your security performance is good; no obvious risk behaviors detected. Keep up the good security habits!</div>
+                    <div class="vulnerability-suggestion">Suggestion: Participate in regular security training and stay vigilant against new cyber scams.</div>
+                </div>
+            `;
+        } else {
+            vulnerabilities.sort((a, b) => {
+                const severityOrder = {high: 3, medium: 2, low: 1};
+                return severityOrder[b.severity] - severityOrder[a.severity];
+            });
+
+            vulnerabilities.forEach(vuln => {
+                const vulnItem = document.createElement('div');
+                vulnItem.className = `vulnerability-item ${vuln.severity}`;
+
+                let behaviorsHTML = '';
+                if (vuln.specificBehaviors && vuln.specificBehaviors.length > 0) {
+                    behaviorsHTML = `
+                        <div style="margin-top: 10px;">
+                            <button onclick="toggleSteps(this)" style="background: #3498db; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; margin-bottom: 5px;">Expand Error Step Details</button>
+                            <div style="display: none; background: #fff5f5; padding: 10px; border-radius: 5px; font-size: 0.8rem;">
+                                <ul style="margin: 0; padding-left: 20px;">
+                                    ${vuln.specificBehaviors.map(behavior => `<li>${behavior} (Impact: -${behavior.includes('high') ? 20 : 10} points)</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                vulnItem.innerHTML = `
+                    <div class="vulnerability-source">
+                        <span class="task-badge">${vuln.source}</span>
+                        <span class="session-count">Involves ${vuln.affectedSessions} sessions | Average Score: ${vuln.avgScore.toFixed(1)}</span>
+                    </div>
+                    <div class="vulnerability-title">${vuln.title}</div>
+                    <div class="vulnerability-desc">${vuln.description}</div>
+                    ${behaviorsHTML}
+                    <div class="vulnerability-suggestion">${vuln.suggestion}</div>
+                `;
+
+                vulnerabilitySection.appendChild(vulnItem);
+            });
+        }
+
+        createVulnerabilityChart(vulnerabilities);
+        document.getElementById('chart-panel').style.display = 'block';
+    }
+
+    // toggleSteps (unchanged)
+    function toggleSteps(button) {
+        const details = button.nextElementSibling;
+        details.style.display = details.style.display === 'none' ? 'block' : 'none';
+        button.textContent = details.style.display === 'none' ? 'Expand Error Step Details' : 'Collapse Error Step Details';
+    }
+
+    // createVulnerabilityChart (unchanged)
+    function createVulnerabilityChart(vulnerabilities) {
+
+        const ctx = document.getElementById('vulnerability-chart').getContext('2d');
+
+        if (vulnerabilityChart) {
+            vulnerabilityChart.destroy();
+        }
+
+        const taskTypeCounts = {};
+        vulnerabilities.forEach(vuln => {
+            if (!taskTypeCounts[vuln.taskType]) {
+                taskTypeCounts[vuln.taskType] = 0;
+            }
+            taskTypeCounts[vuln.taskType]++;
+        });
+
+        const taskTypeLabels = {
+            'phishing_identification': 'Phishing Email Identification',
+            'delivery_scam': 'Delivery Scam Prevention',
+            'reward_scam': 'Reward Scam Identification',
+            'overall': 'Overall Assessment'
+        };
+
+        const labels = [];
+        const data = [];
+        const backgroundColors = ['#e74c3c', '#f39c12', '#3498db', '#27ae60', '#9b59b6'];
+
+        Object.keys(taskTypeCounts).forEach((taskType, index) => {
+            labels.push(taskTypeLabels[taskType] || taskType);
+            data.push(taskTypeCounts[taskType]);
+        });
+
+        vulnerabilityChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: backgroundColors.slice(0, data.length),
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Vulnerability Task Source Distribution',
+                        font: {
+                            size: 16
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // clearAllData (unchanged)
+    function clearAllData() {
+    // 创建/显示自定义模态（假设你有 modal HTML）
+    showClearDataModal();  // 调用你的模态显示函数
+}
+
+function showClearDataModal() {
+    // 类似之前：append 到 body 的 overlay
+    const modal = document.createElement('div');
+    modal.innerHTML = `
+        <div id="clear-data-modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); /* 半透明黑背景 */ overflow: auto; display: flex; align-items: center; justify-content: center;">
+    <!-- 内容卡片 -->
+    <div style="background: white; margin: 20px; padding: 0; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); width: 90%; max-width: 400px;">
+        <!-- 套在这里：你的 modal-body -->
+        <div class="modal-body" style="padding: 20px; text-align: center;">
+            <p class="modal-message" style="margin: 0 0 20px 0; font-size: 16px; color: #333;">
+                Are you sure you want to completely clear all data? Including scenario progress, user profiles, and all other information!
+            </p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button onclick="closeClearModal()" style="padding: 10px 20px; background: #f0f0f0; border: none; border-radius: 4px; cursor: pointer;">Cancel</button>
+                <button onclick="executeClearData()" style="padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer;">Clear All</button>
+            </div>
+        </div>
+    </div>
+</div>
+    `;
+    modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 10000;';
+    document.body.appendChild(modal);
+
+    window.executeClearData = function() {
+    const clearBtn = document.getElementById('clear-all-btn');
+    clearBtn.innerHTML = 'Clearing <span class="loading"></span>';
+    clearBtn.disabled = true;
+    setTimeout(() => {
+        clearAllStorageData();
+        document.getElementById('data-message').textContent = 'No data loaded yet';
+        document.getElementById('data-preview').style.display = 'none';
+        document.getElementById('vulnerability-panel').style.display = 'none';
+        document.getElementById('chart-panel').style.display = 'none';
+        document.getElementById('task-breakdown').style.display = 'none';
+        document.getElementById('analyze-btn').disabled = true;
+        if (vulnerabilityChart) { vulnerabilityChart.destroy(); vulnerabilityChart = null; }
+
+        // 替换 alert 为自定义成功弹窗（toast 风格，简单全屏提示）
+        showSuccessToast('🎉 All data has been completely cleared! You can now start testing again.');
+
+        clearBtn.innerHTML = 'Clear Data';
+        clearBtn.disabled = false;
+        closeClearModal();
+    }, 1000);
+};
+
+// 添加这个函数：显示成功 toast 弹窗（可自定义，自动消失）
+function showSuccessToast(message) {
+    // 创建 toast 元素
+    const toast = document.createElement('div');
+    toast.id = 'success-toast';
+    toast.style.cssText = `
+        position: fixed; top: 20px; right: 20px; background: #28a745; color: white;
+        padding: 15px 20px; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 10001; font-size: 14px; font-weight: bold; max-width: 300px;
+        transform: translateX(100%); transition: transform 0.3s ease;
+    `;
+    toast.innerHTML = message;
+    document.body.appendChild(toast);
+
+    // 动画显示
+    setTimeout(() => { toast.style.transform = 'translateX(0)'; }, 100);
+
+    // 3秒后消失
+    setTimeout(() => {
+        toast.style.transform = 'translateX(100%)';
+        setTimeout(() => { toast.remove(); }, 300);
+    }, 3000);
+}
+
+    window.closeClearModal = function() {
+        modal.remove();
+    };
+}
+
+    // createTestData (unchanged)
+    function createTestData() {
+        // Example: Add test data to localStorage
+        const testData = [
+            // scenario_1 test
+            { sessionId: 'test_1', case: 'scenario_1', actionType: 'scenario_completed', details: { score: 70, passed: true } },
+            { sessionId: 'test_1', case: 'scenario_1', actionType: 'risk_behavior', details: { behaviorType: 'clicked_phishing_link', riskLevel: 'high' } },
+            // scenario_2 test (general)
+            { sessionId: 'test_2', case: 'scenario_2', actionType: 'scenario_completed', details: { score: 85, passed: true } },
+            // scenario_3 test (dedicated)
+            { sessionId: 'test_3', case: 'scenario_3', actionType: 'scenario_completed', details: { score: 60, passed: false } }
+        ];
+        localStorage.setItem('phishing_simulation_data', JSON.stringify(testData));
+        alert('Multi-scenario test data added! Click load data to view compatibility.');
+    }
+
+    // ==================== New Error Analysis Function ====================
+
+    // Run error analysis
+    function runErrorAnalysis(sessions) {
+        console.log('🔍 Starting error behavior analysis');
+
+        const errorAnalysisSection = document.getElementById('error-analysis-section');
+        const errorAnalysisPanel = document.getElementById('error-analysis-panel');
+
+        if (sessions.length === 0) {
+            errorAnalysisPanel.style.display = 'none';
+            return;
+        }
+
+        // Collect all error behaviors
+        const allErrors = collectAllErrors(sessions);
+
+        if (allErrors.length === 0) {
+            errorAnalysisSection.innerHTML = `
+                <div class="error-analysis">
+                    <div class="error-analysis-title">🎉 No Obvious Error Behaviors Found</div>
+                    <p>Your security performance is good; you made correct security choices in all scenarios.</p>
+                </div>
+            `;
+        } else {
+            // Analyze error patterns
+            const errorPatterns = analyzeErrorPatterns(allErrors);
+            const improvementSuggestions = generateImprovementSuggestions(errorPatterns);
+
+            let html = `
+                <div class="error-analysis">
+                    <div class="error-analysis-title">📊 Error Behavior Statistics</div>
+                    <p>Total of <strong>${allErrors.length}</strong> error behaviors found, involving <strong>${errorPatterns.scenarioCount}</strong> scenarios</p>
+
+                    <div class="error-details">
+                        <div class="error-analysis-title">🔍 Detailed Error Analysis</div>
+                        ${formatErrorDetails(allErrors)}
+                    </div>
+
+                    <div class="pattern-analysis">
+                        <div class="error-analysis-title">📈 Error Pattern Analysis</div>
+                        ${formatPatternAnalysis(errorPatterns)}
+                    </div>
+
+                    <div class="improvement-suggestions">
+                        <div class="error-analysis-title">💡 Improvement Suggestions</div>
+                        ${formatImprovementSuggestions(improvementSuggestions)}
+                    </div>
+                </div>
+            `;
+
+            errorAnalysisSection.innerHTML = html;
+        }
+
+        errorAnalysisPanel.style.display = 'block';
+    }
+
+    // Collect all error behaviors
+    function collectAllErrors(sessions) {
+        const allErrors = [];
+
+        sessions.forEach(session => {
+            const errorSteps = session.behaviors.steps.filter(step => !step.correct);
+            console.log(`📊 Session ${session.case_type} has ${errorSteps.length} errors`);
+            errorSteps.forEach(step => {
+            console.log('🔍 Error step details:', step);
+                const errorAnalysis = analyzeSingleError(step, session.case_type);
+                allErrors.push({
+                    scenario: getScenarioName(session.case_type),
+                    scenarioType: session.case_type,
+                    errorDetails: step.details,
+                    scoreImpact: step.scoreImpact || -10,
+                    analysis: errorAnalysis,
+                    timestamp: session.timestamp || new Date().toISOString()
+                });
+            });
+        });
+
+        return allErrors;
+    }
+
+    // Analyze single error - Fixed version
+    function analyzeSingleError(errorStep, scenarioType) {
+        const errorText = errorStep.details.toLowerCase();
+        console.log('🔍 Analyzing error:', {
+            errorText: errorText,
+            scenarioType: scenarioType,
+            details: errorStep.details,
+            type: errorStep.type,
+            suggestion: errorStep.suggestion
+        });
+
+        let analysis = {
+            type: 'unknown',
+            description: '',
+            riskLevel: 'medium',
+            commonMistake: false,
+            specificAdvice: ''
+        };
+
+        // Dedicated processing for Scenario 1 (Bank Phishing Identification) error types
+        // In phishing_identification scenario classification, add more precise classification
+        if (scenarioType === 'phishing_identification') {
+            const errorType = errorStep.type || '';
+            const questionText = errorStep.originalQuestionText || errorStep.details || '';
+            const lowerQuestionText = questionText.toLowerCase();
+
+            // Precise classification based on question content
+            if (lowerQuestionText.includes('language expression') || lowerQuestionText.includes('language expression') ||
+                lowerQuestionText.includes('grammatical') || lowerQuestionText.includes('grammar')) {
+                analysis.type = 'Language Expression Recognition Error';
+                analysis.description = 'Failed to identify language expression anomalies on phishing pages';
+                analysis.riskLevel = 'medium';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'Official notices use standard professional language; pay attention to grammatical errors and unprofessional expressions';
+            }
+            else if (lowerQuestionText.includes('payment password') || lowerQuestionText.includes('payment password') ||
+                     lowerQuestionText.includes('cvv') || lowerQuestionText.includes('sensitive information')) {
+                analysis.type = 'Insufficient Sensitive Information Protection Awareness';
+                analysis.description = 'Failed to identify the risk of phishing pages excessively requesting sensitive information';
+                analysis.riskLevel = 'critical';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'Banks will never request core sensitive information like CVV code or payment password on login pages';
+            }
+            else if (lowerQuestionText.includes('countdown') || lowerQuestionText.includes('countdown') ||
+                     lowerQuestionText.includes('time limit') || lowerQuestionText.includes('time limit')) {
+                analysis.type = 'Insufficient Psychological Pressure Recognition';
+                analysis.description = 'Failed to identify psychological pressure tactics creating urgency on phishing pages';
+                analysis.riskLevel = 'medium';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'Be wary of countdowns creating urgency; real security verification allows reasonable time';
+            }
+            else if (lowerQuestionText.includes('logo') || lowerQuestionText.includes('brand')) {
+                analysis.type = 'Visual Identification Error';
+                analysis.description = 'Failed to identify brand logo anomalies on phishing pages';
+                analysis.riskLevel = 'low';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'Familiarize yourself with official LOGO and brand colors of common banks, pay attention to detail differences';
+            }
+            else if (lowerQuestionText.includes('domain') || lowerQuestionText.includes('domain') ||
+                     lowerQuestionText.includes('address bar')) {
+                analysis.type = 'Domain Recognition Error';
+                analysis.description = 'Failed to identify domain anomalies on phishing websites';
+                analysis.riskLevel = 'high';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'Always check the browser address bar to confirm it is the official domain';
+            }
+            else if (errorType.includes('Phishing Identification Error') || errorType.includes('Phishing Feature Identification Error')) {
+                analysis.type = 'Phishing Feature Identification Error';
+                analysis.description = 'Failed to correctly identify phishing features in the security detection quiz';
+                analysis.riskLevel = 'medium';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'Need to strengthen phishing email identification; carefully check sender, links, and content authenticity';
+            }
+            else {
+                analysis.type = 'Phishing Risk Behavior';
+                analysis.description = 'User exhibits vulnerability to fraud behavior patterns in bank phishing scenarios';
+                analysis.riskLevel = 'medium';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'For suspicious situations, confirm through official customer service';
+            }
+        }
+        // Dedicated processing for Scenario 3 (Reward Scam) error types
+        else if (scenarioType === 'reward_scam') {
+            if (errorText.includes('submitted_high_risk_info') || errorText.includes('high-risk information') ||
+                errorText.includes('id card') || errorText.includes('bank card') || errorText.includes('password') ||
+                errorText.includes('ID card') || errorText.includes('bank card') || errorText.includes('password')) {
+                analysis.type = 'High-Risk Information Leak';
+                analysis.description = 'User provided high-sensitivity information like ID number, bank account, or password in reward scenarios';
+                analysis.riskLevel = 'critical';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'Stop immediately! Real reward activities will never request core sensitive information like ID card, bank card, or password';
+            }
+            else if (errorText.includes('submitted_sensitive_info') || errorText.includes('sensitive information') ||
+                     errorText.includes('phone') || errorText.includes('address') ||
+                     errorText.includes('phone number') || errorText.includes('address') || errorText.includes('phone')) {
+                analysis.type = 'Excessive Sensitive Information Provision';
+                analysis.description = 'User provided unnecessary detailed contact information in reward scenarios';
+                analysis.riskLevel = 'high';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'Reward activities usually only require basic contact like email, not detailed address or phone number';
+            }
+            else if (errorText.includes('submitted_basic_info') || errorText.includes('basic information') ||
+                     errorText.includes('name') || errorText.includes('email') ||
+                     errorText.includes('name') || errorText.includes('email') || errorText.includes('age')) {
+                analysis.type = 'Basic Information Verification';
+                analysis.description = 'User provided necessary identity verification information';
+                analysis.riskLevel = 'low';
+                analysis.commonMistake = false;
+                analysis.specificAdvice = 'This is reasonable information provision, meeting basic reward redemption requirements';
+            }
+            else if (errorText.includes('submitted') || errorText.includes('submit') || errorText.includes('provide')) {
+                analysis.type = 'Inappropriate Information Selection';
+                analysis.description = 'User made unsafe decisions during information selection';
+                analysis.riskLevel = 'medium';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'Follow the minimal information principle, only provide information necessary for reward redemption';
+            }
+            else {
+                analysis.type = 'Reward Scam Risk Behavior';
+                analysis.description = 'User exhibits vulnerability to fraud behavior patterns in reward scenarios';
+                analysis.riskLevel = 'medium';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'Remember: Real rewards do not require payment or excessive personal information';
+            }
+        }
+        // Dedicated processing for Scenario 2 (Delivery Scam) error types
+        else if (scenarioType === 'delivery_scam') {
+            if (errorText.includes('click link') || errorText.includes('clicked_link')) {
+                analysis.type = 'Clicked Suspicious Link';
+                analysis.description = 'User clicked a suspicious delivery link in SMS';
+                analysis.riskLevel = 'high';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'Do not click suspicious links in SMS; verify delivery information through official APP or website';
+            }
+            else if (errorText.includes('provide verification code') || errorText.includes('provided_verification')) {
+                analysis.type = 'Leaked Verification Information';
+                analysis.description = 'User provided verification code information in chat';
+                analysis.riskLevel = 'critical';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'Verification codes can only be used in official applications; never provide in chat';
+            }
+            else if (errorText.includes('pay fee') || errorText.includes('made_payment')) {
+                analysis.type = 'Paid Suspicious Fee';
+                analysis.description = 'User paid so-called "clearance fee" or "handling fee"';
+                analysis.riskLevel = 'high';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'Delivery companies do not request extra fees via SMS; real services do not require prepayment';
+            }
+            else if (errorText.includes('dangerous choice') || errorText.includes('risky_choice')) {
+                analysis.type = 'Unsafe Choice';
+                analysis.description = 'User selected unsafe options in multiple choices';
+                analysis.riskLevel = 'medium';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'Always choose to verify information through official channels';
+            }
+            else {
+                analysis.type = 'Delivery Scam Risk Behavior';
+                analysis.description = 'User exhibits vulnerability to fraud behavior patterns in delivery scam scenarios';
+                analysis.riskLevel = 'medium';
+                analysis.commonMistake = true;
+                analysis.specificAdvice = 'Delivery companies do not request personal information via SMS links; always verify through official channels';
+            }
+        }
+        // Other unknown scenarios
+        else {
+            analysis.type = 'Security Risk Behavior';
+            analysis.description = 'Detected unsafe behavior pattern';
+            analysis.riskLevel = 'medium';
+            analysis.commonMistake = true;
+            analysis.specificAdvice = 'Suggest verifying information authenticity through official channels';
+        }
+
+        // Adjust advice by scenario type
+        adjustAdviceByScenario(analysis, scenarioType);
+        console.log('✅ Analysis result:', analysis.type);
+        return analysis;
+    }
+
+    // Adjust advice by scenario type
+    function adjustAdviceByScenario(analysis, scenarioType) {
+        // Avoid adding duplicate suggestions
+        const existingAdvice = analysis.specificAdvice.toLowerCase();
+        let scenarioAdvice = '';
+
+        switch(scenarioType) {
+            case 'phishing_identification':
+                scenarioAdvice = 'Bank official app is the only secure verification channel';
+                break;
+            case 'delivery_scam':
+                scenarioAdvice = 'Delivery companies do not request personal information via SMS links';
+                break;
+            case 'reward_scam':
+                scenarioAdvice = 'Real reward activities do not require bank information or payment';
+                break;
+            default:
+                scenarioAdvice = 'Suggest verifying information authenticity through official channels';
+        }
+
+        if (!existingAdvice.includes(scenarioAdvice.toLowerCase())) {
+            analysis.specificAdvice += `. ${scenarioAdvice}`;
+        }
+    }
+
+    // Analyze error patterns
+    function analyzeErrorPatterns(errors) {
+        const patterns = {
+            totalErrors: errors.length,
+            scenarioCount: new Set(errors.map(e => e.scenarioType)).size,
+            errorTypes: {},
+            riskDistribution: {
+                critical: 0,
+                high: 0,
+                medium: 0,
+                low: 0
+            },
+            commonMistakes: 0,
+            scenarios: {},
+            timePattern: analyzeTimePattern(errors)
+        };
+
+        // Statistics for error types
+        errors.forEach(error => {
+            const type = error.analysis.type;
+            patterns.errorTypes[type] = (patterns.errorTypes[type] || 0) + 1;
+
+            // Statistics for risk levels
+            patterns.riskDistribution[error.analysis.riskLevel]++;
+
+            // Statistics for common errors
+            if (error.analysis.commonMistake) {
+                patterns.commonMistakes++;
+            }
+
+            // Statistics by scenario
+            const scenario = error.scenarioType;
+            if (!patterns.scenarios[scenario]) {
+                patterns.scenarios[scenario] = {
+                    count: 0,
+                    types: {}
+                };
+            }
+            patterns.scenarios[scenario].count++;
+            patterns.scenarios[scenario].types[type] = (patterns.scenarios[scenario].types[type] || 0) + 1;
+        });
+
+        return patterns;
+    }
+
+    // Analyze time pattern (if time data available)
+    function analyzeTimePattern(errors) {
+        const hours = {};
+        errors.forEach(error => {
+            if (error.timestamp) {
+                const hour = new Date(error.timestamp).getHours();
+                hours[hour] = (hours[hour] || 0) + 1;
+            }
+        });
+
+        return {
+            peakHour: Object.keys(hours).reduce((a, b) => hours[a] > hours[b] ? a : b, 'Unknown'),
+            totalHours: Object.keys(hours).length
+        };
+    }
+
+    // Generate improvement suggestions
+    function generateImprovementSuggestions(patterns) {
+        const suggestions = [];
+
+        // Suggestions based on error types
+        if (patterns.errorTypes['High-Risk Information Leak'] > 0) {
+            suggestions.push({
+                priority: 'critical',
+                title: 'Core Sensitive Information Protection',
+                description: 'You have behaviors leaking core sensitive information like ID card, bank card, or password',
+                actions: [
+                    'Immediately check the security status of related accounts',
+                    'Bank, ID card, password, etc., must never be provided in reward activities',
+                    'Consider changing potentially affected passwords'
+                ]
+            });
+        }
+
+        if (patterns.errorTypes['Excessive Sensitive Information Provision'] > 0) {
+            suggestions.push({
+                priority: 'high',
+                title: 'Personal Information Protection Awareness',
+                description: 'You excessively provided detailed personal information',
+                actions: [
+                    'Reward activities usually only require basic information like name and email',
+                    'Do not provide phone number, address, or other detailed contact information',
+                    'Follow the minimal information principle'
+                ]
+            });
+        }
+
+        if (patterns.errorTypes['Clicked Suspicious Link'] > 0) {
+            suggestions.push({
+                priority: 'high',
+                title: 'Link Click Security Awareness',
+                description: 'You have multiple behaviors of clicking suspicious links; need to strengthen link identification',
+                actions: [
+                    'Always verify link authenticity through official APP or website',
+                    'Be wary of links containing keywords like "verify", "security", "update"',
+                    'Use bookmarks to access common websites, avoid clicking links in emails or SMS'
+                ]
+            });
+        }
+
+        if (patterns.errorTypes['Leaked Verification Information'] > 0) {
+            suggestions.push({
+                priority: 'high',
+                title: 'Verification Code Protection Awareness',
+                description: 'You have behaviors leaking verification codes, which is high-risk',
+                actions: [
+                    'Verification codes can only be used in official applications',
+                    'Never provide verification codes in calls, chats, or emails',
+                    'Any request for verification code is a scam'
+                ]
+            });
+        }
+
+        if (patterns.errorTypes['Leaked Sensitive Information'] > 0) {
+            suggestions.push({
+                priority: 'critical',
+                title: 'Sensitive Information Protection',
+                description: 'You leaked high-sensitivity information like passwords or CVV codes',
+                actions: [
+                    'Immediately check all bank and payment accounts',
+                    'Banks never request full passwords or CVV codes',
+                    'Enable two-factor authentication and transaction alerts'
+                ]
+            });
+        }
+
+        if (patterns.errorTypes['Paid Suspicious Fee'] > 0) {
+            suggestions.push({
+                priority: 'high',
+                title: 'Payment Security Awareness',
+                description: 'You paid suspicious fees, a common scam tactic',
+                actions: [
+                    'Real services do not require verification fees or handling fees',
+                    'Confirm transaction authenticity through official channels before payment',
+                    'Set payment limits'
+                ]
+            });
+        }
+
+        // Suggestions based on risk levels
+        if (patterns.riskDistribution.critical > 0) {
+            suggestions.push({
+                priority: 'critical',
+                title: 'Emergency Security Measures',
+                description: 'Detected key risk behaviors; immediate action required',
+                actions: [
+                    'Immediately check all bank and payment accounts',
+                    'Enable two-factor authentication',
+                    'Contact bank customer service to confirm account security'
+                ]
+            });
+        }
+
+        // Suggestions based on scenario performance
+        Object.keys(patterns.scenarios).forEach(scenario => {
+            const scenarioData = patterns.scenarios[scenario];
+            if (scenarioData.count > 2) { // Multiple errors in the same scenario
+                suggestions.push({
+                    priority: 'medium',
+                    title: `${getScenarioName(scenario)} Specialized Training`,
+                    description: `You made multiple errors in the ${getScenarioName(scenario)} scenario`,
+                    actions: [
+                        `Focus on learning security knowledge related to ${getScenarioName(scenario)}`,
+                        'Repeat practice of this scenario until fully mastered',
+                        'Understand the latest tactics of this type of scam'
+                    ]
+                });
+            }
+        });
+
+        return suggestions;
+    }
+
+    // Format error details
+    function formatErrorDetails(errors) {
+        return errors.map(error => `
+            <div class="error-item">
+                <div class="error-type">${error.analysis.type}</div>
+                <div class="error-description">
+                    <strong>Scenario:</strong> ${error.scenario} |
+                    <strong>Risk Level:</strong> <span style="color: ${
+                        error.analysis.riskLevel === 'critical' ? '#e74c3c' :
+                        error.analysis.riskLevel === 'high' ? '#e67e22' :
+                        error.analysis.riskLevel === 'medium' ? '#f39c12' : '#27ae60'
+                    }">${error.analysis.riskLevel}</span>
+                </div>
+                <div class="error-description">${error.analysis.description}</div>
+                <div class="error-impact">Score Impact: ${error.scoreImpact} points | Specific Suggestion: ${error.analysis.specificAdvice}</div>
+            </div>
+        `).join('');
+    }
+
+    // Format pattern analysis
+    function formatPatternAnalysis(patterns) {
+        let html = `<p>Total of ${patterns.totalErrors} errors found, distributed across ${patterns.scenarioCount} scenarios</p>`;
+
+        // Error type distribution
+        html += `<p><strong>Error Type Distribution:</strong></p><ul>`;
+        Object.entries(patterns.errorTypes).forEach(([type, count]) => {
+            html += `<li>${type}: ${count} times</li>`;
+        });
+        html += `</ul>`;
+
+        // Risk level distribution
+        html += `<p><strong>Risk Levels:</strong></p><ul>`;
+        Object.entries(patterns.riskDistribution).forEach(([level, count]) => {
+            if (count > 0) {
+                html += `<li>${level}: ${count} times</li>`;
+            }
+        });
+        html += `</ul>`;
+
+        // Common error statistics
+        html += `<p><strong>Common Errors:</strong> ${patterns.commonMistakes} times (${Math.round(patterns.commonMistakes/patterns.totalErrors*100)}%)</p>`;
+
+        return html;
+    }
+
+    // Format improvement suggestions
+    function formatImprovementSuggestions(suggestions) {
+        // Sort by priority
+        const priorityOrder = { critical: 0, high: 1, medium: 2, low: 3 };
+        suggestions.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+
+        return suggestions.map(suggestion => `
+            <div style="margin-bottom: 15px; padding: 10px; background: ${
+                suggestion.priority === 'critical' ? '#ffeaea' :
+                suggestion.priority === 'high' ? '#fff3cd' : '#e8f5e8'
+            }; border-radius: 5px; border-left: 3px solid ${
+                suggestion.priority === 'critical' ? '#e74c3c' :
+                suggestion.priority === 'high' ? '#ffc107' : '#4CAF50'
+            };">
+                <div style="font-weight: 600; margin-bottom: 5px;">
+                    ${suggestion.priority === 'critical' ? '🚨' :
+                      suggestion.priority === 'high' ? '⚠️' : '💡'}
+                    ${suggestion.title}
+                </div>
+                <div style="font-size: 0.9rem; margin-bottom: 8px;">${suggestion.description}</div>
+                <ul style="margin: 0; padding-left: 20px; font-size: 0.85rem;">
+                    ${suggestion.actions.map(action => `<li>${action}</li>`).join('')}
+                </ul>
+            </div>
+        `).join('');
+    }
+
+    // ==================== New Behavior Analysis Function ====================
+
+    // Run behavior analysis
+    function runBehaviorAnalysis(sessions) {
+        console.log('🔍 Starting behavior analysis');
+
+        const behaviorAnalysisSection = document.getElementById('behavior-analysis-section');
+        const behaviorAnalysisPanel = document.getElementById('behavior-analysis-panel');
+
+        if (sessions.length === 0) {
+            behaviorAnalysisPanel.style.display = 'none';
+            return;
+        }
+
+        let html = '';
+
+        sessions.forEach(session => {
+            const behaviorAnalysis = analyzeUserBehavior(session);
+            html += formatBehaviorAnalysisReport(behaviorAnalysis);
+        });
+
+        behaviorAnalysisSection.innerHTML = html;
+        behaviorAnalysisPanel.style.display = 'block';
+    }
+
+    // Analyze user behavior
+    function analyzeUserBehavior(session) {
+        const { case_type, behaviors, score } = session;
+
+        // Judge behavior correctness based on scenario type and score
+        let judgment = 'unknown';
+        let judgmentText = 'Undeterminable';
+        let explanation = [];
+        let urlFeatures = [];
+        let suggestion = '';
+
+        // Judge based on scenario type and score
+        if (score >= 80) {
+            judgment = 'correct';
+            judgmentText = 'Correct';
+            explanation = generateCorrectExplanation(case_type, behaviors);
+            urlFeatures = generateSafeUrlFeatures(case_type);
+            suggestion = 'Continue maintaining good security habits and regularly update security knowledge.';
+        } else if (score >= 60) {
+            judgment = 'unknown';
+            judgmentText = 'Undeterminable';
+            explanation = generateUnknownExplanation(case_type, behaviors);
+            urlFeatures = generateUnknownUrlFeatures(case_type);
+            suggestion = 'Suggest verifying information authenticity through official channels, avoid clicking unknown links.';
+        } else {
+            judgment = 'wrong';
+            judgmentText = 'Incorrect';
+            explanation = generateWrongExplanation(case_type, behaviors);
+            urlFeatures = generateRiskUrlFeatures(case_type);
+            suggestion = 'In similar situations, confirm through official APP or customer service, do not easily provide personal information.';
+        }
+
+        return {
+            scenario: getScenarioName(case_type),
+            judgment: judgment,
+            judgmentText: judgmentText,
+            explanation: explanation,
+            urlFeatures: urlFeatures,
+            suggestion: suggestion,
+            score: score
+        };
+    }
+
+    // Generate correct behavior explanation
+    function generateCorrectExplanation(scenarioType, behaviors) {
+        const explanations = [];
+
+        switch(scenarioType) {
+            case 'phishing_identification':
+                explanations.push('Chose official app login instead of SMS link');
+                explanations.push('Behavior complies with security process (did not provide OTP / enter unknown link)');
+                explanations.push('Identified suspicious features of phishing page');
+                break;
+            case 'delivery_scam':
+                explanations.push('Verified delivery information through official APP or website');
+                explanations.push('Did not provide personal information in unknown chat');
+                explanations.push('Rejected suspicious payment requests');
+                break;
+            case 'reward_scam':
+                explanations.push('Cautiously selected information types to provide');
+                explanations.push('Avoided providing high-risk sensitive information');
+                explanations.push('Identified common features of reward scams');
+                break;
+            default:
+                explanations.push('Chose safe operation method');
+                explanations.push('Avoided common cyber scam traps');
+        }
+
+        return explanations;
+    }
+
+    // Generate wrong behavior explanation
+    function generateWrongExplanation(scenarioType, behaviors) {
+        const explanations = [];
+
+        switch(scenarioType) {
+            case 'phishing_identification':
+                explanations.push('User clicked unknown link and entered information');
+                explanations.push('Failed to identify suspicious features of phishing page');
+                explanations.push('Provided sensitive information like password, verification code, etc.');
+                break;
+            case 'delivery_scam':
+                explanations.push('Provided personal information through unknown link');
+                explanations.push('Revealed verification code or payment information in chat');
+                explanations.push('Did not verify delivery information through official channels');
+                break;
+            case 'reward_scam':
+                explanations.push('Provided excessive unnecessary personal information');
+                explanations.push('Failed to identify danger of high-risk information');
+                explanations.push('Did not follow minimal information provision principle');
+                break;
+            default:
+                explanations.push('Failed to identify potential security risks');
+                explanations.push('Operation does not comply with security best practices');
+        }
+
+        return explanations;
+    }
+
+    // Generate undeterminable behavior explanation
+    function generateUnknownExplanation(scenarioType, behaviors) {
+        const explanations = [];
+
+        switch(scenarioType) {
+            case 'phishing_identification':
+                explanations.push('Some operations comply with security standards, but room for improvement');
+                explanations.push('Failed to fully identify all suspicious features');
+                explanations.push('Some judgments lack sufficient basis, hard to determine security');
+                break;
+            case 'delivery_scam':
+                explanations.push('Some verification operations correct, but information provision not cautious enough');
+                explanations.push('Failed to fully follow official verification process');
+                explanations.push('Some judgments lack sufficient security basis');
+                break;
+            case 'reward_scam':
+                explanations.push('Information selection partially reasonable, but still risk exposure');
+                explanations.push('Failed to fully follow minimal information principle');
+                explanations.push('Some judgments lack clear security standards');
+                break;
+            default:
+                explanations.push('Operations partially comply with security standards');
+                explanations.push('Some judgments lack sufficient basis, hard to determine security');
+        }
+
+        return explanations;
+    }
+
+    // Generate safe URL features
+    function generateSafeUrlFeatures(scenarioType) {
+        const features = [];
+
+        switch(scenarioType) {
+            case 'phishing_identification':
+                features.push('Uses HTTPS encryption');
+                features.push('Official domain verified: e.g., icbc.com.cn');
+                features.push('No risk parameters');
+                features.push('Brand logo consistent with official');
+                break;
+            case 'delivery_scam':
+                features.push('Official delivery company domain: e.g., dhl.com');
+                features.push('Uses secure connection');
+                features.push('Page design complies with official standards');
+                break;
+            case 'reward_scam':
+                features.push('Well-known brand official website');
+                features.push('Secure reward redemption process');
+                features.push('Does not require payment information');
+                break;
+            default:
+                features.push('Uses HTTPS encryption');
+                features.push('Official domain verified');
+                features.push('No risk parameters');
+        }
+
+        return features;
+    }
+
+    // Generate risk URL features
+    function generateRiskUrlFeatures(scenarioType) {
+        const features = [];
+
+        switch(scenarioType) {
+            case 'phishing_identification':
+                features.push('URL contains "verify-account" suspicious path');
+                features.push('Page requests personal info without official certification');
+                features.push('Domain imitates official but has differences');
+                features.push('Uses non-standard port or protocol');
+                break;
+            case 'delivery_scam':
+                features.push('URL contains suspicious keywords like "tracking-update"');
+                features.push('Page design crude, inconsistent with official');
+                features.push('Requests payment info without security assurance');
+                break;
+            case 'reward_scam':
+                features.push('URL contains "reward-claim" etc.诱导性 paths');
+                features.push('Page requires excessive personal information');
+                features.push('Lacks clear brand identification');
+                break;
+            default:
+                features.push('URL contains suspicious paths or parameters');
+                features.push('Page requests sensitive information');
+                features.push('Lacks official certification marks');
+        }
+
+        return features;
+    }
+
+    // Generate unknown URL features
+    function generateUnknownUrlFeatures(scenarioType) {
+        const features = [];
+
+        switch(scenarioType) {
+            case 'phishing_identification':
+                features.push('Domain structure normal (e.g., publicbank.com.my)');
+                features.push('But lacks clear page type or content description');
+                features.push('Cannot determine if phishing subdomain or real subpath');
+                break;
+            case 'delivery_scam':
+                features.push('URL structure appears normal');
+                features.push('But lacks clear official identification');
+                features.push('Page content insufficient to judge security');
+                break;
+            case 'reward_scam':
+                features.push('URL appears to belong to well-known brand');
+                features.push('But lacks complete verification information');
+                features.push('Page design partially complies but has doubts');
+                break;
+            default:
+                features.push('Domain structure normal');
+                features.push('But lacks clear page type or content description');
+                features.push('Cannot determine if phishing subdomain or real subpath');
+        }
+
+        return features;
+    }
+
+    // Format behavior analysis report
+    function formatBehaviorAnalysisReport(analysis) {
+        const judgmentIcon = analysis.judgment === 'correct' ? '✅' :
+                           analysis.judgment === 'wrong' ? '⚠️' : '🟡';
+
+        return `
+            <div class="behavior-analysis-item">
+                <div class="behavior-judgment ${analysis.judgment}">
+                    ${judgmentIcon} User Behavior Judgment: ${analysis.judgmentText}
+                </div>
+                <div class="behavior-explanation">
+                    <h4>📋 Analysis Explanation:</h4>
+                    <ul>
+                        ${analysis.explanation.map(exp => `<li>${exp}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="url-feature-analysis">
+                    <h4>🔎 URL Feature Analysis:</h4>
+                    <ul class="url-feature-list">
+                        ${analysis.urlFeatures.map(feature => `<li>${feature}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="behavior-suggestion">
+                    <strong>💡 Suggestion:</strong> ${analysis.suggestion}
+                </div>
+            </div>
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid #e0e0e0;">
+        `;
+    }
+
+    // ==================== New URL Analysis Function ====================
+
+    // Run URL analysis
+    function runUrlAnalysis(sessions) {
+        console.log('🔍 Starting URL security analysis');
+
+        // Extract URLs from session data
+        const urls = extractUrlsFromSessions(sessions);
+
+        if (urls.length === 0) {
+            console.log('⚠️ No URLs found for analysis');
+            return;
+        }
+
+        console.log(`🔍 Found ${urls.length} URLs for analysis:`, urls);
+
+        // Analyze each URL
+        const urlAnalysisResults = urls.map(url => analyzeBankUrl(url));
+
+        // Display URL analysis results
+        displayUrlAnalysisResults(urlAnalysisResults);
+    }
+
+    // Extract URLs from sessions
+    function extractUrlsFromSessions(sessions) {
+        const urls = [];
+
+        sessions.forEach(session => {
+            // Extract URLs from behavior steps
+            if (session.behaviors && session.behaviors.steps) {
+                session.behaviors.steps.forEach(step => {
+                    // Find steps containing URLs
+                    if (step.details && typeof step.details === 'string') {
+                        const urlMatches = step.details.match(/(https?:\/\/[^\s]+)/g);
+                        if (urlMatches) {
+                            urls.push(...urlMatches);
+                        }
+                    }
+                });
+            }
+
+            // Extract from other possible URL-containing fields
+            if (session.otherData) {
+                // Adjust here based on actual data structure
+                const urlFields = ['url', 'link', 'website', 'domain'];
+                urlFields.forEach(field => {
+                    if (session.otherData[field]) {
+                        urls.push(session.otherData[field]);
+                    }
+                });
+            }
+        });
+
+        // Deduplicate and return
+        return [...new Set(urls)];
+    }
+
+    // Analyze bank URL
+    function analyzeBankUrl(url) {
+        console.log(`🔍 Analyzing URL: ${url}`);
+
+        // Parse URL
+        let parsedUrl;
+        try {
+            parsedUrl = new URL(url);
+        } catch (e) {
+            return {
+                url: url,
+                status: 'invalid',
+                analysis: 'Invalid URL format',
+                points: []
+            };
+        }
+
+        const { hostname, pathname, searchParams } = parsedUrl;
+
+        // Initialize analysis result
+        const analysisResult = {
+            url: url,
+            status: 'unknown', // Default status unknown
+            analysis: '',
+            points: []
+        };
+
+        // Check domain features
+        const domainAnalysis = analyzeDomain(hostname);
+        analysisResult.points.push(...domainAnalysis.points);
+
+        // Check path features
+        const pathAnalysis = analyzePath(pathname);
+        analysisResult.points.push(...pathAnalysis.points);
+
+        // Check query parameters
+        const paramAnalysis = analyzeParameters(searchParams);
+        analysisResult.points.push(...paramAnalysis.points);
+
+        // Comprehensive judgment
+        const finalAssessment = assessUrlSafety(analysisResult.points);
+        analysisResult.status = finalAssessment.status;
+        analysisResult.analysis = finalAssessment.analysis;
+
+        return analysisResult;
+    }
+
+    // Analyze domain features
+    function analyzeDomain(hostname) {
+        const points = [];
+
+        // Check if known bank domain
+        const knownBankDomains = [
+            'icbc.com.cn', 'ccb.com', 'boc.cn', 'abc.com.cn',
+            'cmbchina.com', 'bankcomm.com', 'cmbc.com.cn',
+            'cib.com.cn', 'spdb.com.cn', 'cebbank.com'
+        ];
+
+        const isKnownBank = knownBankDomains.some(domain => hostname.includes(domain));
+        if (isKnownBank) {
+            points.push({
+                type: 'safe',
+                title: 'Known Bank Domain',
+                description: 'This domain belongs to a known banking institution, high security',
+                confidence: 90
+            });
+        }
+
+        // Check subdomain anomalies
+        const subdomainCount = hostname.split('.').length - 2;
+        if (subdomainCount > 3) {
+            points.push({
+                type: 'suspicious',
+                title: 'Excessive Subdomains',
+                description: 'Domain contains excessive subdomains, possibly to imitate real sites',
+                confidence: 70
+            });
+        }
+
+        // Check domain length
+        if (hostname.length > 30) {
+            points.push({
+                type: 'suspicious',
+                title: 'Overly Long Domain',
+                description: 'Domain abnormally verbose, possibly to confuse users',
+                confidence: 60
+            });
+        }
+
+        // Check for suspicious keywords
+        const suspiciousKeywords = ['security', 'verify', 'login', 'auth', 'account', 'update', 'secure'];
+        const hasSuspiciousKeyword = suspiciousKeywords.some(keyword =>
+            hostname.includes(keyword)
+        );
+
+        if (hasSuspiciousKeyword) {
+            points.push({
+                type: 'suspicious',
+                title: 'Contains Suspicious Keywords',
+                description: 'Domain contains keywords commonly used by phishing sites',
+                confidence: 75
+            });
+        }
+
+        // Check for non-standard top-level domain
+        const standardTLDs = ['.com', '.cn', '.net', '.org', '.com.cn'];
+        const hasStandardTLD = standardTLDs.some(tld => hostname.endsWith(tld));
+
+        if (!hasStandardTLD) {
+            points.push({
+                type: 'suspicious',
+                title: 'Non-Standard Top-Level Domain',
+                description: 'Uses uncommon top-level domain, treat with caution',
+                confidence: 65
+            });
+        }
+
+        return { points };
+    }
+
+    // Analyze path features
+    function analyzePath(pathname) {
+        const points = [];
+
+        if (!pathname || pathname === '/') {
+            points.push({
+                type: 'unknown',
+                title: 'Missing Path Information',
+                description: 'URL path information insufficient, cannot judge security',
+                confidence: 50
+            });
+            return { points };
+        }
+
+        // Check if path contains suspicious keywords
+        const suspiciousPathKeywords = [
+            'login', 'signin', 'verify', 'security', 'auth',
+            'account', 'update', 'confirm', 'validation'
+        ];
+
+        const hasSuspiciousPath = suspiciousPathKeywords.some(keyword =>
+            pathname.toLowerCase().includes(keyword)
+        );
+
+        if (hasSuspiciousPath) {
+            points.push({
+                type: 'suspicious',
+                title: 'Path Contains Sensitive Keywords',
+                description: 'URL path contains sensitive keywords commonly used by phishing sites',
+                confidence: 70
+            });
+        }
+
+        // Check path depth
+        const pathDepth = pathname.split('/').filter(segment => segment.length > 0).length;
+        if (pathDepth > 4) {
+            points.push({
+                type: 'suspicious',
+                title: 'Abnormal Path Depth',
+                description: 'URL path hierarchy excessive, possibly to imitate real site structure',
+                confidence: 60
+            });
+        }
+
+        // Check for file extension
+        const hasFileExtension = /\.[a-z]{2,4}$/i.test(pathname);
+        if (hasFileExtension) {
+            const extension = pathname.split('.').pop();
+            if (['php', 'asp', 'jsp', 'aspx'].includes(extension.toLowerCase())) {
+                points.push({
+                    type: 'suspicious',
+                    title: 'Uses Dynamic Page Extension',
+                    description: 'URL uses dynamic page extension, treat with caution',
+                    confidence: 65
+                });
+            }
+        }
+
+        return { points };
+    }
+
+    // Analyze query parameters
+    function analyzeParameters(searchParams) {
+        const points = [];
+
+        if (searchParams.toString().length === 0) {
+            points.push({
+                type: 'unknown',
+                title: 'Missing Query Parameters',
+                description: 'URL does not contain query parameters, cannot analyze parameter security',
+                confidence: 50
+            });
+            return { points };
+        }
+
+        // Check for sensitive parameters
+        const sensitiveParams = [
+            'password', 'pwd', 'pin', 'cvv', 'cvc', 'card',
+            'account', 'login', 'user', 'username', 'email'
+        ];
+
+        let hasSensitiveParam = false;
+        searchParams.forEach((value, key) => {
+            if (sensitiveParams.some(param => key.toLowerCase().includes(param))) {
+                hasSensitiveParam = true;
+                points.push({
+                    type: 'suspicious',
+                    title: 'Contains Sensitive Parameters',
+                    description: `URL query parameters contain sensitive field "${key}", treat with caution`,
+                    confidence: 80
+                });
+            }
+        });
+
+        // Check parameter length
+        if (searchParams.toString().length > 200) {
+            points.push({
+                type: 'suspicious',
+                title: 'Overly Long Parameters',
+                description: 'URL query parameters abnormally verbose, possibly to pass malicious data',
+                confidence: 70
+            });
+        }
+
+        return { points };
+    }
+
+    // Comprehensive URL safety assessment
+    function assessUrlSafety(points) {
+        // Calculate safety score
+        let safeScore = 0;
+        let suspiciousScore = 0;
+        let unknownCount = 0;
+
+        points.forEach(point => {
+            if (point.type === 'safe') {
+                safeScore += point.confidence;
+            } else if (point.type === 'suspicious') {
+                suspiciousScore += point.confidence;
+            } else if (point.type === 'unknown') {
+                unknownCount++;
+            }
+        });
+
+        // Judgment result
+        if (safeScore > 0 && suspiciousScore === 0) {
+            return {
+                status: 'safe',
+                analysis: 'This URL appears safe; no obvious phishing features detected'
+            };
+        } else if (suspiciousScore > 150) {
+            return {
+                status: 'phishing',
+                analysis: 'This URL has obvious phishing features; do not visit'
+            };
+        } else if (suspiciousScore > 80) {
+            return {
+                status: 'suspicious',
+                analysis: 'This URL has some suspicious features; treat with caution'
+            };
+        } else if (unknownCount > 2 || (safeScore === 0 && suspiciousScore === 0)) {
+            return {
+                status: 'unknown',
+                analysis: 'Cannot determine URL security; lacks sufficient judgment basis'
+            };
+        } else {
+            return {
+                status: 'unknown',
+                analysis: 'URL security undeterminable; suggest further verification'
+            };
+        }
+    }
+
+    // Display URL analysis results
+    function displayUrlAnalysisResults(results) {
+        const urlAnalysisSection = document.getElementById('url-analysis-section');
+        const urlAnalysisPanel = document.getElementById('url-analysis-panel');
+
+        if (results.length === 0) {
+            urlAnalysisPanel.style.display = 'none';
+            return;
+        }
+
+        let html = '';
+
+        results.forEach(result => {
+            const statusClass = `url-analysis-result ${result.status}`;
+
+            html += `
+                <div class="url-analysis-item">
+                    <div class="${statusClass}">
+                        <strong>URL:</strong> ${result.url}<br>
+                        <strong>Analysis Result:</strong> ${getStatusText(result.status)}<br>
+                        <strong>Explanation:</strong> ${result.analysis}
+                    </div>
+
+                    <div class="url-analysis-details">
+                        <div class="url-analysis-points">
+                            ${result.points.map(point => `
+                                <div class="url-analysis-point">
+                                    <div class="url-analysis-point-icon">
+                                        ${getPointIcon(point.type)}
+                                    </div>
+                                    <div class="url-analysis-point-content">
+                                        <div class="url-analysis-point-title">
+                                            ${point.title} (Confidence: ${point.confidence}%)
+                                        </div>
+                                        <div class="url-analysis-point-desc">
+                                            ${point.description}
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        urlAnalysisSection.innerHTML = html;
+        urlAnalysisPanel.style.display = 'block';
+    }
+
+    // Get status text
+    function getStatusText(status) {
+        const statusMap = {
+            'safe': 'Safe',
+            'suspicious': 'Suspicious',
+            'phishing': 'Phishing Site',
+            'unknown': 'Undeterminable',
+            'invalid': 'Invalid URL'
+        };
+        return statusMap[status] || 'Unknown Status';
+    }
+
+    // Get analysis point icon
+    function getPointIcon(type) {
+        const iconMap = {
+            'safe': '✅',
+            'suspicious': '⚠️',
+            'unknown': '❓',
+            'phishing': '🚫'
+        };
+        return iconMap[type] || '❓';
+    }
+
+    // Initialization
+    console.log('AI Security Analysis Dashboard Loaded');
+</script>
+
+</body>
+</html>

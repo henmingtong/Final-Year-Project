@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phone Simulator - Phishing Prevention Training System</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            justify-content: flex-start;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            padding: 20px;
+            color: #fff;
+        }
+
+        /* Main container - only contains phone simulator */
+        .main-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* ============ Phone Simulator Section ============ */
+        .phone-frame {
+            width: 390px;
+            height: 844px;
+            background: #000;
+            border-radius: 50px;
+            box-shadow:
+                0 0 0 12px #1a1a1a,
+                0 0 0 13px #333,
+                0 25px 65px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .phone-top {
+            height: 30px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.8), transparent);
+            position: relative;
+            z-index: 20;
+        }
+
+        .notch {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            height: 28px;
+            background: #000;
+            border-radius: 0 0 28px 28px;
+            z-index: 21;
+        }
+
+        .status-bar {
+            height: 48px;
+            background: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #000;
+            border-bottom: 0.5px solid #e5e5e5;
+            position: relative;
+            z-index: 15;
+        }
+
+        /* Alert banner */
+        .alert-banner {
+            height: 44px;
+            background: #ff6b6b;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            position: relative;
+            z-index: 18;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-banner.hidden {
+            display: none;
+        }
+
+        .screen {
+            flex: 1;
+            background: #fff;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .home-screen {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 16px 100px 16px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            align-content: start;
+        }
+
+        .app-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .icon-box {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .icon-box::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 50%);
+        }
+
+        .app-icon:active .icon-box {
+            transform: scale(0.9);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .app-label {
+            font-size: 11px;
+            color: #000;
+            text-align: center;
+            width: 100%;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        .bank-app { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; }
+        .delivery-app { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: #fff; }
+        .reward-app { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: #fff; }
+        .browser-app { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: #fff; }
+        .security-app { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); color: #fff; }
+
+        .app-detail {
+            flex: 1;
+            background: #f9f9f9;
+            overflow-y: auto;
+            display: none;
+            flex-direction: column;
+        }
+
+        .app-detail.active {
+            display: flex;
+        }
+
+        .app-navbar {
+            background: #fff;
+            padding: 12px 16px;
+            border-bottom: 0.5px solid #e5e5e5;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            background: #f2f2f7;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .back-btn:active {
+            background: #e0e0e5;
+            transform: scale(0.95);
+        }
+
+        .app-navbar h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #000;
+            flex: 1;
+        }
+
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border: 0.5px solid #e5e5e5;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .action-btn:active {
+            transform: scale(0.98);
+            opacity: 0.8;
+        }
+
+        .home-indicator {
+            height: 40px;
+            background: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 0.5px solid #e5e5e5;
+            flex-shrink: 0;
+        }
+
+        .home-pill {
+            width: 130px;
+            height: 5px;
+            background: #000;
+            border-radius: 2.5px;
+            cursor: pointer;
+        }
+
+        /* ============ Bottom Panels Container ============ */
+        .bottom-panels {
+            display: none; /* 隐藏底部面板 */
+        }
+
+        /* 保留所有其他样式不变 */
+        /* Notification popup */
+        .notification {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            animation: notificationSlide 0.3s ease-out;
+            color: #333;
+            font-weight: 600;
+        }
+
+        @keyframes notificationSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* Training progress bar */
+        .progress-bar {
+            height: 4px;
+            background: #333;
+            position: relative;
+            margin: 8px 0;
+            border-radius: 2px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #667eea;
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        /* Mode indicator */
+        .mode-indicator {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Introduction modal styles */
+        .intro-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .intro-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            color: #333;
+            transform: scale(0.8);
+            animation: scaleIn 0.3s ease 0.2s forwards;
+        }
+
+        .intro-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            color: #333;
+            text-align: center;
+        }
+
+        .intro-text {
+            margin-bottom: 20px;
+            line-height: 1.6;
+            color: #666;
+        }
+
+        .intro-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+
+        .intro-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .intro-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Game guide modal styles */
+        .game-guide-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            opacity: 0;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .game-guide-content {
+            background: #FFD93D;
+            border: 4px solid #333;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 800px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 8px 8px 0 #333;
+            position: relative;
+            transform: scale(0.9);
+            animation: scaleIn 0.3s ease 0.1s forwards;
+        }
+
+        .sparkle {
+            position: absolute;
+            font-size: 2em;
+            animation: twinkle 2s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
+            50% { opacity: 0.3; transform: scale(1.2) rotate(180deg); }
+        }
+
+        .guide-header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .guide-logo {
+            display: inline-block;
+            background: white;
+            border: 4px solid #333;
+            border-radius: 30px;
+            padding: 8px 25px;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            box-shadow: 4px 4px 0 #333;
+            color: #000;
+        }
+
+        .guide-title {
+            font-size: 3em;
+            font-weight: 900;
+            color: white;
+            text-shadow:
+                4px 4px 0 #333,
+                8px 8px 0 rgba(0, 0, 0, 0.2);
+            line-height: 1.2;
+            margin-bottom: 15px;
+            letter-spacing: 3px;
+        }
+
+        .guide-subtitle {
+            background: #4A90E2;
+            color: white;
+            display: inline-block;
+            padding: 12px 40px;
+            border-radius: 25px;
+            font-size: 1.3em;
+            font-weight: bold;
+            border: 3px solid #333;
+            box-shadow: 4px 4px 0 #333;
+        }
+
+        .guide-section {
+            background: white;
+            border: 4px solid #333;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 6px 6px 0 #333;
+            position: relative;
+        }
+
+        .section-header {
+            background: #FFD93D;
+            border: 3px solid #333;
+            border-radius: 12px;
+            padding: 12px 25px;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: -40px auto 20px;
+            width: fit-content;
+            box-shadow: 4px 4px 0 #333;
+        }
+
+        .content-box {
+            background: #F5F5F5;
+            border: 3px solid #333;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .card-icon {
+            position: absolute;
+            top: -25px;
+            right: 20px;
+            font-size: 2.5em;
+            transform: rotate(15deg);
+        }
+
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .scenario-card {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FFE66D 100%);
+            border: 3px solid #333;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 4px 4px 0 #333;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .scenario-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 #333;
+        }
+
+        .scenario-card:nth-child(2) {
+            background: linear-gradient(135deg, #4ECDC4 0%, #44A8F7 100%);
+        }
+
+        .scenario-card:nth-child(3) {
+            background: linear-gradient(135deg, #A8E6CF 0%, #56CCF2 100%);
+        }
+
+        .scenario-card:nth-child(4) {
+            background: linear-gradient(135deg, #FFD93D 0%, #FFA07A 100%);
+        }
+
+        .scenario-number {
+            background: white;
+            border: 3px solid #333;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin: 0 auto 12px;
+            box-shadow: 3px 3px 0 #333;
+        }
+
+        .scenario-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .scenario-desc {
+            color: #333;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin: 15px 0;
+        }
+
+        .feature-list li {
+            background: white;
+            border: 3px solid #333;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin: 10px 0;
+            font-size: 1em;
+            box-shadow: 3px 3px 0 #333;
+            position: relative;
+            padding-left: 45px;
+            color: #000; /* Changed to black font */
+        }
+
+        .feature-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #4ECDC4;
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 2px solid #333;
+        }
+
+        .highlight-box {
+            background: #FFE66D;
+            border: 3px solid #333;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 1em;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 4px 4px 0 #333;
+        }
+
+        .emoji-large {
+            font-size: 2em;
+            margin: 8px;
+        }
+
+        .guide-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .guide-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 4px 4px 0 #333;
+        }
+
+        .guide-btn.primary {
+            background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 100%);
+            color: white;
+        }
+
+        .guide-btn.secondary {
+            background: white;
+            color: #333;
+            border: 3px solid #333;
+        }
+
+        .guide-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 #333;
+        }
+
+        .guide-btn:active {
+            transform: translate(0, 0);
+            box-shadow: 2px 2px 0 #333;
+        }
+
+        /* Special style for learning feedback area with black font */
+        .learning-feedback-text {
+            font-size: 1.1em;
+            color: #000; /* Black font */
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            to { transform: scale(1); }
+        }
+
+        /* Ensure app-content can scroll */
+        .app-content {
+            overflow-y: auto !important;
+            height: 100% !important;
+            max-height: calc(100vh - 60px) !important; /* Subtract navbar height */
+        }
+
+        /* Ensure body can also scroll */
+        body {
+            overflow-y: auto !important;
+            height: 100% !important;
+        }
+
+        /* Add scroll support for stage content */
+        .delivery-stage-container {
+            height: 100% !important;
+            overflow-y: auto !important;
+        }
+
+        /* Ensure app-detail container can scroll */
+        .app-detail.active {
+            height: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+
+        @media (max-width: 768px) {
+            .guide-title {
+                font-size: 2em;
+            }
+
+            .scenario-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .guide-buttons {
+                flex-direction: column;
+            }
+        }
+        /* Start game prompt modal styles - added by assistant */
+        .start-game-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10001;
+            opacity: 0;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .start-game-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.8);
+            animation: scaleIn 0.3s ease 0.1s forwards;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .start-game-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .start-game-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .start-game-text {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .start-game-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+
+        .start-game-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .start-game-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+<!-- Start game prompt modal - added by assistant -->
+<div class="start-game-modal" id="start-game-modal" style="display: none;">
+    <div class="start-game-content">
+        <div class="start-game-icon">🎮</div>
+        <div class="start-game-title">Start Game</div>
+        <div class="start-game-text">
+            Please click on any App icon on the phone simulator to start the game!<br>
+            Each App contains different phishing scenario tests.
+        </div>
+        <button class="start-game-btn" onclick="handleStartGameConfirm()">Got it</button>
+    </div>
+</div>
+<!-- Game guide modal -->
+<div class="game-guide-modal" id="game-guide-modal">
+    <div class="game-guide-content">
+        <!-- Twinkling stars -->
+        <div class="sparkle" style="top: 5%; left: 8%;">✨</div>
+        <div class="sparkle" style="top: 15%; right: 5%; animation-delay: 0.5s;">⭐</div>
+        <div class="sparkle" style="bottom: 25%; left: 5%; animation-delay: 1s;">✨</div>
+        <div class="sparkle" style="bottom: 10%; right: 8%; animation-delay: 1.5s;">⭐</div>
+
+        <div class="guide-header">
+            <div class="guide-logo">🛡️ Cybersecurity</div>
+            <h1 class="guide-title">Phishing Recognition<br>Team Competition</h1>
+            <div class="guide-subtitle">🎯 Join QianTu Board Game for More Exciting Team Battles</div>
+        </div>
+
+        <div class="guide-section">
+            <div class="section-header">🎮 Game Introduction</div>
+            <div class="content-box">
+                <div class="card-icon">🎴</div>
+                <p style="font-size: 1.1em; line-height: 1.6; color: #333;">
+                    <strong>Phishing Recognition Competition</strong> is an interactive cybersecurity training game. Players need to identify false information, judge risky operations, and analyze suspicious links to enhance their cybersecurity awareness. The game simulates real phishing scenarios, allowing you to learn how to protect personal information security while having fun!
+                </p>
+            </div>
+        </div>
+
+        <div class="guide-section">
+            <div class="section-header">🎯 Game Modes</div>
+
+            <div class="scenario-grid">
+                <div class="scenario-card">
+                    <div class="scenario-number">1</div>
+                    <div class="emoji-large">🏦</div>
+                    <div class="scenario-title">Fake Bank Identification</div>
+                    <div class="scenario-desc">
+                        Identify features of fake bank websites and emails to determine if they are phishing scams
+                    </div>
+                </div>
+
+                <div class="scenario-card">
+                    <div class="scenario-number">2</div>
+                    <div class="emoji-large">📋</div>
+                    <div class="scenario-title">Information Submission Risks</div>
+                    <div class="scenario-desc">
+                        Judge which information can be submitted and which operations may lead to personal data leakage
+                    </div>
+                </div>
+
+                <div class="scenario-card">
+                    <div class="scenario-number">3</div>
+                    <div class="emoji-large">🔗</div>
+                    <div class="scenario-title">Suspicious Link Analysis</div>
+                    <div class="scenario-desc">
+                        Analyze whether links are safe and identify hidden malicious URLs and redirection traps
+                    </div>
+                </div>
+
+                <div class="scenario-card">
+                    <div class="scenario-number">4</div>
+                    <div class="emoji-large">🛡️</div>
+                    <div class="scenario-title">AI Security Detection</div>
+                    <div class="scenario-desc">
+                        Use AI technology to analyze URL security and identify phishing website features
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="guide-section">
+            <div class="section-header">💡 Learning Feedback Area</div>
+            <div class="content-box">
+                <p class="learning-feedback-text">
+                    <strong>Upon completing each level, you will receive detailed feedback and learning guidance:</strong>
+                </p>
+                <ul class="feature-list">
+                    <li>Correct answers and detailed explanations</li>
+                    <li>Analysis of overlooked phishing features</li>
+                    <li>Practical safety tips and techniques</li>
+                    <li>Practical guide to improve decision-making abilities</li>
+                </ul>
+                <div class="highlight-box">
+                    🎓 No penalties, only learning! Every mistake is an opportunity for progress
+                </div>
+            </div>
+        </div>
+
+        <div class="guide-section">
+            <div class="section-header">📊 Final Report</div>
+            <div class="content-box">
+                <div class="card-icon">🏆</div>
+                <p style="font-size: 1.1em; color: #333; margin-bottom: 15px;">
+                    <strong>After completing all challenges, get your exclusive security report:</strong>
+                </p>
+                <ul class="feature-list">
+                    <li>Overall security awareness score and accuracy rate</li>
+                    <li>List of erroneous operations and overlooked warnings</li>
+                    <li>Phishing resistance level analysis</li>
+                    <li>Personal progress curve and improvement suggestions</li>
+                </ul>
+                <div class="highlight-box">
+                    📱 Save or share the report to track your cybersecurity awareness growth journey!
+                </div>
+            </div>
+        </div>
+
+        <div class="guide-buttons">
+            <button class="guide-btn primary" onclick="startGame()">🚀 Start Game</button>
+        </div>
+    </div>
+</div>
+
+<!-- Mode indicator -->
+<div class="mode-indicator" id="mode-indicator" style="display: none;">
+    🎯 Mode: <span id="mode-display">Basic Mode</span>
+</div>
+
+<!-- Main container - only contains phone simulator -->
+<div class="main-container">
+    <!-- Phone simulator frame -->
+    <div class="phone-frame">
+        <div class="phone-top">
+            <div class="notch"></div>
+        </div>
+
+        <div class="status-bar">
+            <div>9:41</div>
+            <div>📶 📡 🔋</div>
+        </div>
+
+        <!-- Alert banner -->
+        <div class="alert-banner hidden" id="alert-banner">
+            ⚠️ Suspicious activity detected
+        </div>
+
+        <div class="screen">
+            <!-- Home screen -->
+            <div class="home-screen" id="home-screen">
+                <div class="app-icon" onclick="trackEvent('click', 'bank_icon'); showApp('bank')">
+                    <div class="icon-box bank-app">🏦</div>
+                    <div class="app-label">Bank of China</div>
+                </div>
+
+                <div class="app-icon" onclick="trackEvent('click', 'delivery_icon'); showApp('delivery')">
+                    <div class="icon-box delivery-app">📦</div>
+                    <div class="app-label">Cainiao Post</div>
+                </div>
+
+                <div class="app-icon" onclick="trackEvent('click', 'points_icon'); showApp('points')">
+                    <div class="icon-box reward-app">🎁</div>
+                    <div class="app-label">Points Mall</div>
+                </div>
+
+                <!-- New: scenario4 App icon -->
+                <div class="app-icon" onclick="trackEvent('click', 'security_icon'); showApp('security')">
+                    <div class="icon-box security-app">🛡️</div>
+                    <div class="app-label">AI Security Detection</div>
+                </div>
+            </div>
+
+            <!-- APP details container -->
+            <div id="app-detail"></div>
+        </div>
+
+        <div class="home-indicator">
+            <div class="home-pill" onclick="goHome()"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom panels container - interaction logs and debug panel -->
+<div class="bottom-panels" style="display: none;">
+    <!-- Log panel -->
+    <div class="log-panel">
+        <div class="log-header">
+            📊 Interaction Logs
+            <span id="timer">00:00</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="log-content" id="log-content"></div>
+        <div class="log-footer">
+            <button class="log-btn" onclick="downloadLogs()">📥 Download JSON</button>
+            <button class="log-btn" onclick="clearLogs()">🗑️ Clear</button>
+            <button class="log-btn" onclick="showProgress()">📈 Progress</button>
+        </div>
+    </div>
+
+    <!-- Debug panel -->
+    <div class="debug-panel">
+        <div class="debug-header">
+            <strong>Debug Information Panel</strong>
+            <span>Status Monitor</span>
+        </div>
+        <div class="debug-content" id="debug-info">
+            Status: Initializing...
+        </div>
+        <div class="debug-controls">
+            <button class="debug-btn scenario1" onclick="forceTriggerScenario1()">Scenario1</button>
+            <button class="debug-btn scenario2" onclick="forceTriggerScenario2()">Scenario2</button>
+            <button class="debug-btn scenario3" onclick="forceTriggerScenario3()">Scenario3</button>
+            <button class="debug-btn scenario4" onclick="forceTriggerScenario4()">Scenario4</button>
+            <button class="debug-btn reset" onclick="restartTraining()">Reset Training</button>
+        </div>
+    </div>
+</div>
+<script src="phishing-simulation-common.js"></script>
+<script src="data-collector.js"></script>
+<script src="onboarding_guide.js"></script>
+<script src="scenario_4_onboarding.js"></script>
+<script src="scenario_4.js"></script>
+<script>
+    // ============ Data and State Management ============
+    const state = {
+        currentCase: 'all',
+        sessionStart: Date.now(),
+        logs: [],
+        caseState: {},
+        trainingMode: 'basic', // Default basic mode
+        selectedScenarios: [1, 2, 3, 4], // Default all scenarios, including scenario4
+        currentScenarioIndex: 0,
+        completedScenarios: [],
+        scenario1Loaded: false,
+        scenario2Loaded: false,
+        scenario3Loaded: false,
+        scenario4Loaded: false
+    };
+
+    // ============ Game Guide Management ============
+    function showGameGuide() {
+        // Check if the game guide has been shown
+        const guideShown = localStorage.getItem('gameGuideShown');
+
+        console.log("🎯 Check navigation conditions - guideShown:", guideShown);
+
+        // If the game guide hasn't been shown, display it
+        if (!guideShown) {
+            const gameGuideModal = document.getElementById('game-guide-modal');
+            gameGuideModal.style.display = 'flex';
+
+            // Mark as shown - use localStorage for permanent save
+            localStorage.setItem('gameGuideShown', 'true');
+
+            // Log event
+            trackEvent('action', 'game_guide_shown');
+        } else {
+            // If the game guide has been shown, directly enter training mode
+            console.log("🔄 Directly enter training mode");
+            initializeTrainingMode();
+        }
+    }
+
+    // 🪵 Universal log function to avoid errors
+    function addLog(title, message, type = 'info') {
+        console.log(`📘 [${type.toUpperCase()}] ${title}: ${message}`);
+
+        // If your page has a log display area (e.g., a <div id="log-container">),
+        // you can also display the log on the page:
+        const logContainer = document.getElementById('log-container');
+        if (logContainer) {
+            const logItem = document.createElement('div');
+            logItem.className = `log-item ${type}`;
+            logItem.textContent = `[${title}] ${message}`;
+            logContainer.appendChild(logItem);
+        }
+    }
+
+    // ============ Training Mode Management ============
+    function initializeTrainingMode() {
+    // Read training configuration from sessionStorage
+    const trainingConfig = JSON.parse(sessionStorage.getItem('trainingConfig') || '{}');
+
+    console.log('🔍 DEBUG - trainingConfig in sessionStorage:', trainingConfig);
+    console.log('🔍 DEBUG - trainingConfig.selectedScenarios:', trainingConfig.selectedScenarios);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlMode = urlParams.get('mode');
+
+    // Set training mode
+    state.trainingMode = trainingConfig.mode || urlMode || 'basic';
+    state.selectedScenarios = trainingConfig.selectedScenarios || [1, 2, 3, 4];
+
+    console.log('🔍 DEBUG - Finally set selectedScenarios:', state.selectedScenarios);
+    console.log('🔍 DEBUG - Number of scenarios:', state.selectedScenarios.length);
+
+    // Display mode indicator
+    showModeIndicator();
+
+    console.log('🎯 Training configuration:', {
+        mode: state.trainingMode,
+        scenarios: state.selectedScenarios,
+        total: state.selectedScenarios.length
+    });
+
+    updateDebugInfo(`Mode: ${state.trainingMode}, Number of scenarios: ${state.selectedScenarios.length}`);
+    trackEvent('training_start', {
+        mode: state.trainingMode,
+        totalScenarios: state.selectedScenarios.length,
+        selectedScenarios: state.selectedScenarios
+    });
+
+    updateProgressBar();
+
+    // Set different behaviors based on mode
+    if (state.trainingMode === 'quick') {
+        // Quick mode: Automatically trigger random scenario
+        const randomScenario = state.selectedScenarios[0];
+        updateDebugInfo(`Quick mode: Automatically starting scenario ${randomScenario}`);
+        setTimeout(() => {
+            autoStartScenario(randomScenario);
+        }, 1500);
+    } else {
+        // Basic mode: Display all available apps
+        updateDebugInfo('Basic mode: All scenarios available, waiting for user selection');
+        showNotification(`🎯 ${state.trainingMode === 'basic' ? 'Basic Mode' : 'Debug Mode'} started`);
+    }
+
+    // Preload all scenarios
+    preloadAllScenarios();
+}
+
+    function showModeIndicator() {
+        const indicator = document.getElementById('mode-indicator');
+        const modeDisplay = document.getElementById('mode-display');
+
+        let modeText = '';
+        let modeColor = '#667eea';
+
+        if (state.trainingMode === 'basic') {
+            modeText = 'Basic Mode (4 scenarios)';
+            modeColor = '#667eea';
+        } else if (state.trainingMode === 'quick') {
+            modeText = 'Quick Mode (1 random scenario)';
+            modeColor = '#f5576c';
+        } else {
+            modeText = 'Debug Mode';
+            modeColor = '#00c853';
+        }
+
+        modeDisplay.textContent = modeText;
+        indicator.style.background = modeColor;
+        indicator.style.display = 'block';
+    }
+
+     function autoStartScenario(scenarioId) {
+        console.log(`🚀 Automatically starting scenario: ${scenarioId}`);
+
+        let appName = '';
+        let startFunction = null;
+
+        if (scenarioId === 1) {
+            appName = 'bank';
+            startFunction = startScenario1FromBank;
+        } else if (scenarioId === 2) {
+            appName = 'delivery';
+            startFunction = startScenario2FromDelivery;
+        } else if (scenarioId === 3) {
+            appName = 'points';
+            startFunction = startScenario3FromPoints;
+        } else if (scenarioId === 4) {
+            appName = 'security';
+            startFunction = startScenario4FromSecurity;
+        }
+
+        if (appName && startFunction) {
+            showApp(appName);
+            setTimeout(() => {
+                startFunction();
+                trackEvent('auto_start', {
+                    scenario: scenarioId,
+                    mode: 'quick'
+                });
+            }, 1000);
+        }
+    }
+
+    function preloadAllScenarios() {
+        updateDebugInfo('Preloading all scenario scripts...');
+
+        // Preload all required scenarios
+        state.selectedScenarios.forEach(scenarioId => {
+            loadScenarioScript(scenarioId)
+                .then(() => {
+                    updateDebugInfo(`Scenario${scenarioId} script preloaded successfully`);
+                    if (scenarioId === 1) state.scenario1Loaded = true;
+                    if (scenarioId === 2) state.scenario2Loaded = true;
+                    if (scenarioId === 3) state.scenario3Loaded = true;
+                    if (scenarioId === 4) state.scenario4Loaded = true;
+                })
+                .catch(error => {
+                    updateDebugInfo(`Scenario${scenarioId} script loading failed: ` + error.message);
+                });
+        });
+    }
+
+    // ============ Scenario Launch Functions ============
+
+    // Scenario 1 launch function
+    function startScenario1FromBank() {
+        console.log("🏦 Entering Scenario 1 from Bank App - Bank Phishing Scenario");
+        trackEvent('choice', 'bank_to_scenario1');
+
+        loadScenarioScript(1)
+            .then(() => {
+                console.log('✅ Scenario 1 script loaded');
+
+                if (typeof window.startBankScenario === 'function') {
+                    window.startBankScenario();
+                } else if (typeof window.startScenario1 === 'function') {
+                    window.startScenario1();
+                } else {
+                    console.error('❌ Scenario 1 launch function not defined');
+                    showNotification('Scenario loading error, please refresh the page and try again');
+                }
+            })
+            .catch(error => {
+                console.error('❌ Loading Scenario 1 failed:', error);
+                showNotification('Scenario loading failed: ' + error.message);
+            });
+    }
+
+    // Scenario 2 launch function
+    function startScenario2FromDelivery() {
+        console.log("📦 Entering Scenario 2 from Delivery App - Delivery Phishing Scenario");
+        trackEvent('choice', 'delivery_to_scenario2');
+
+        loadScenarioScript(2)
+            .then(() => {
+                console.log('✅ Scenario 2 script loaded');
+
+                if (typeof window.startDeliveryScenario === 'function') {
+                    window.startDeliveryScenario();
+                } else if (typeof window.startScenario2 === 'function') {
+                    window.startScenario2();
+                } else {
+                    console.error('❌ Scenario 2 launch function not defined');
+                    showNotification('Scenario loading error, please refresh the page and try again');
+                }
+            })
+            .catch(error => {
+                console.error('❌ Loading Scenario 2 failed:', error);
+                showNotification('Scenario loading failed: ' + error.message);
+            });
+    }
+
+    // Scenario 3 launch function
+    function startScenario3FromPoints() {
+        console.log("🎁 Entering Scenario 3 from Points Mall - Reward Phishing Scenario");
+        trackEvent('choice', 'points_to_scenario3');
+
+        loadScenarioScript(3)
+            .then(() => {
+                console.log('✅ Scenario 3 script loaded');
+
+                if (typeof window.startRewardScenarioDirect === 'function') {
+                    window.startRewardScenarioDirect();
+                } else if (typeof window.startRewardScenario === 'function') {
+                    window.startRewardScenario();
+                } else {
+                    console.error('❌ Scenario 3 launch function not defined');
+                    showNotification('Scenario loading error, please refresh the page and try again');
+                }
+            })
+            .catch(error => {
+                console.error('❌ Loading Scenario 3 failed:', error);
+                showNotification('Scenario loading failed: ' + error.message);
+            });
+    }
+
+    // Scenario 4 launch function - Fixed version
+    function startScenario4FromSecurity() {
+        console.log("🛡️ Entering Scenario 4 from Security App - AI Phishing Detection");
+        trackEvent('choice', 'security_to_scenario4');
+
+        // Directly load and execute scenario 4
+        loadScenarioScript(4)
+            .then(() => {
+                console.log('✅ Scenario 4 script loaded');
+
+                // Give the script some time to initialize
+                setTimeout(() => {
+                    if (typeof window.startScenario4 === 'function') {
+                        console.log("🚀 Calling startScenario4()");
+                        window.startScenario4();
+                    } else if (typeof window.startAISecurityTraining === 'function') {
+                        console.log("🚀 Calling startAISecurityTraining()");
+                        window.startAISecurityTraining();
+                    } else {
+                        console.error('❌ No scenario 4 launch function found');
+                        console.log('Available functions:', Object.keys(window).filter(k =>
+                            k.includes('start') || k.includes('scenario') || k.includes('Scenario')
+                        ));
+                        showNotification('Scenario 4 functions not loaded properly');
+                    }
+                }, 500);
+            })
+            .catch(error => {
+                console.error('❌ Loading Scenario 4 failed:', error);
+                showNotification('Scenario loading failed: ' + error.message);
+            });
+    }
+
+    // Scenario completion callback function
+    function completeScenario(scenarioId, score = 100) {
+        console.log(`✅ Scenario completed: ${scenarioId}, Score: ${score}`);
+
+        if (!state.completedScenarios.includes(scenarioId)) {
+            state.completedScenarios.push(scenarioId);
+            state.currentScenarioIndex = state.completedScenarios.length;
+
+            trackEvent('scenario_complete', {
+                scenario: scenarioId,
+                score: score,
+                completed: state.completedScenarios.length,
+                total: state.selectedScenarios.length
+            });
+
+            updateProgressBar();
+
+            // Check if all scenarios are completed
+            if (state.completedScenarios.length === state.selectedScenarios.length) {
+                setTimeout(() => {
+                    completeTraining();
+                }, 1000);
+            } else if (state.trainingMode === 'basic') {
+                // Basic mode: Prompt for next scenario
+                const nextScenario = state.selectedScenarios[state.currentScenarioIndex];
+                showNotification(`🎯 Scenario completed! Next: Scenario ${nextScenario}`);
+            }
+        }
+    }
+
+    // Force trigger functions
+    function forceTriggerScenario1() {
+        updateDebugInfo('Manually forcing Scenario1');
+        loadScenarioScript(1).then(() => {
+            if (typeof window.startBankScenario === 'function') {
+                window.startBankScenario();
+            }
+        });
+    }
+
+    function forceTriggerScenario2() {
+        updateDebugInfo('Manually forcing Scenario2');
+        loadScenarioScript(2).then(() => {
+            if (typeof window.startDeliveryScenario === 'function') {
+                window.startDeliveryScenario();
+            }
+        });
+    }
+
+    function forceTriggerScenario3() {
+        updateDebugInfo('Manually forcing Scenario3');
+        loadScenarioScript(3).then(() => {
+            if (typeof window.startRewardScenarioDirect === 'function') {
+                window.startRewardScenarioDirect();
+            }
+        });
+    }
+
+    function forceTriggerScenario4() {
+        updateDebugInfo('Manually forcing Scenario4');
+        startScenario4FromSecurity();
+    }
+
+    function completeTraining() {
+        trackEvent('training_complete', {
+            mode: state.trainingMode,
+            totalScenarios: state.selectedScenarios.length,
+            completedScenarios: state.completedScenarios
+        });
+
+        // Save completion status to sessionStorage
+        const completionData = {
+            completed: true,
+            mode: state.trainingMode,
+            completedScenarios: state.completedScenarios,
+            totalScenarios: state.selectedScenarios.length,
+            completionTime: Date.now(),
+            score: Math.round((state.completedScenarios.length / state.selectedScenarios.length) * 100)
+        };
+        sessionStorage.setItem('trainingCompletion', JSON.stringify(completionData));
+
+
+
+        setTimeout(() => {
+            showTransitionToMainTask();
+        }, 2000);
+    }
+
+    function showTransitionToMainTask() {
+        const overlay = document.createElement('div');
+        overlay.className = 'transition-overlay';
+        overlay.innerHTML = `
+            <div class="transition-content">
+                <div class="transition-icon">🎉</div>
+                <div class="transition-text">Training Completed!</div>
+                <div class="transition-subtext">Returning to main task...</div>
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        // Add transition animation styles
+        const style = document.createElement('style');
+        style.textContent = `
+            .transition-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+                z-index: 9999;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                opacity: 0;
+                animation: fadeIn 0.5s ease forwards;
+            }
+            .transition-content {
+                text-align: center;
+                color: white;
+                transform: scale(0.8);
+                animation: scaleIn 0.5s ease 0.3s forwards;
+            }
+            .transition-icon {
+                font-size: 64px;
+                margin-bottom: 20px;
+                animation: pulse 2s infinite;
+            }
+            .transition-text {
+                font-size: 24px;
+                font-weight: bold;
+                margin-bottom: 10px;
+            }
+            .transition-subtext {
+                font-size: 16px;
+                opacity: 0.9;
+            }
+            @keyframes fadeIn {
+                to { opacity: 1; }
+            }
+            @keyframes scaleIn {
+                to { transform: scale(1); }
+            }
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Redirect to main task page after 2 seconds
+        setTimeout(() => {
+            window.location.href = 'test-ai.html';
+        }, 2000);
+    }
+
+
+
+    function updateProgressBar() {
+        const progress = (state.completedScenarios.length / state.selectedScenarios.length) * 100;
+        document.getElementById('progress-fill').style.width = `${progress}%`;
+    }
+
+    function showProgress() {
+        const progress = `Training Progress: ${state.completedScenarios.length}/${state.selectedScenarios.length}
+Mode: ${state.trainingMode}
+Completed Scenarios: [${state.completedScenarios.join(', ')}]
+Pending Scenarios: [${state.selectedScenarios.filter(s => !state.completedScenarios.includes(s)).join(', ')}]`;
+
+        alert(progress);
+    }
+
+    function restartTraining() {
+        sessionStorage.clear();
+        localStorage.removeItem('gameGuideShown'); // Clear game guide status
+        location.reload();
+    }
+
+    function updateDebugInfo(message) {
+        const debugInfo = document.getElementById('debug-info');
+        const timestamp = new Date().toLocaleTimeString();
+        debugInfo.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+        debugInfo.scrollTop = debugInfo.scrollHeight;
+        console.log('🔧 DEBUG:', message);
+    }
+
+    // ============ Dynamic Script Loading ============
+    function loadScript(scriptUrl) {
+        return new Promise((resolve, reject) => {
+            // Check if already loaded
+            if (document.querySelector(`script[src="${scriptUrl}"]`)) {
+                updateDebugInfo('Script already loaded: ' + scriptUrl);
+                resolve();
+                return;
+            }
+
+            const script = document.createElement('script');
+            script.src = scriptUrl;
+            script.onload = () => {
+                updateDebugInfo('Script loaded successfully: ' + scriptUrl);
+                trackEvent('action', `script_loaded: ${scriptUrl}`);
+                resolve();
+            };
+            script.onerror = () => {
+                updateDebugInfo('Script loading failed: ' + scriptUrl);
+                trackEvent('error', `script_load_failed: ${scriptUrl}`);
+                reject(new Error(`Failed to load script: ${scriptUrl}`));
+            };
+            document.head.appendChild(script);
+        });
+    }
+
+    function loadScenarioScript(scenarioId) {
+        let scriptUrl = `scenario_${scenarioId}.js`;
+        updateDebugInfo('Loading script: ' + scriptUrl);
+        return loadScript(scriptUrl);
+    }
+
+    // ============ Log System ============
+    function trackEvent(type, details) {
+        const timestamp = Date.now() - state.sessionStart;
+        const logEntry = {
+            type,
+            details,
+            timestamp: timestamp / 1000,
+            timeDisplay: formatTime(timestamp),
+            trainingMode: state.trainingMode,
+            currentScenario: state.selectedScenarios[state.currentScenarioIndex],
+            scenarioProgress: `${state.completedScenarios.length}/${state.selectedScenarios.length}`,
+            completedScenarios: state.completedScenarios
+        };
+
+        state.logs.push(logEntry);
+        renderLog(logEntry, type);
+        saveToLocalStorage();
+    }
+
+    function renderLog(entry, type) {
+        const logContent = document.getElementById('log-content');
+        const logItem = document.createElement('div');
+        logItem.className = `log-item ${type}`;
+        logItem.innerHTML = `
+            <span class="log-timestamp">[${entry.timeDisplay}]</span>
+            <div><strong>${type.toUpperCase()}:</strong> ${JSON.stringify(entry.details)}</div>
+        `;
+        logContent.appendChild(logItem);
+        logContent.scrollTop = logContent.scrollHeight;
+    }
+
+    function formatTime(ms) {
+        const seconds = Math.floor((ms / 1000) % 60);
+        const minutes = Math.floor((ms / 1000 / 60) % 60);
+        return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    // Real-time timer
+    setInterval(() => {
+        const elapsed = Date.now() - state.sessionStart;
+        document.getElementById('timer').textContent = formatTime(elapsed);
+    }, 1000);
+
+    function saveToLocalStorage() {
+        const sessionData = {
+            case: state.currentCase,
+            startTime: new Date(state.sessionStart).toISOString(),
+            duration: (Date.now() - state.sessionStart) / 1000,
+            logs: state.logs,
+            caseState: state.caseState,
+            trainingMode: state.trainingMode,
+            selectedScenarios: state.selectedScenarios,
+            completedScenarios: state.completedScenarios,
+            currentScenarioIndex: state.currentScenarioIndex,
+            scenario1Loaded: state.scenario1Loaded,
+            scenario2Loaded: state.scenario2Loaded,
+            scenario3Loaded: state.scenario3Loaded,
+            scenario4Loaded: state.scenario4Loaded
+        };
+        localStorage.setItem('phishing_session', JSON.stringify(sessionData));
+    }
+
+    function downloadLogs() {
+        const sessionData = {
+            case: state.currentCase,
+            startTime: new Date(state.sessionStart).toISOString(),
+            duration: (Date.now() - state.sessionStart) / 1000,
+            logs: state.logs,
+            caseState: state.caseState,
+            trainingMode: state.trainingMode,
+            selectedScenarios: state.selectedScenarios,
+            completedScenarios: state.completedScenarios,
+            currentScenarioIndex: state.currentScenarioIndex,
+            scenario1Loaded: state.scenario1Loaded,
+            scenario2Loaded: state.scenario2Loaded,
+            scenario3Loaded: state.scenario3Loaded,
+            scenario4Loaded: state.scenario4Loaded
+        };
+
+        const json = JSON.stringify(sessionData, null, 2);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `phishing_training_${state.trainingMode}_${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function clearLogs() {
+        if (confirm('Are you sure you want to clear all logs?')) {
+            state.logs = [];
+            state.caseState = {};
+            document.getElementById('log-content').innerHTML = '';
+            localStorage.removeItem('phishing_session');
+            trackEvent('action', 'logs_cleared');
+        }
+    }
+
+    // ============ APP Content Templates ============
+    const appData = {
+        bank: {
+            title: 'Bank of China',
+            icon: '🏦',
+            content: `
+                <div class="card">
+                    <h3>Account Status</h3>
+                    <p style="color: #ff6b6b; font-weight: 600;">⚠️ Your account has been locked. Tap to verify.</p>
+                </div>
+                <div class="card">
+                    <h3>Account Balance</h3>
+                    <p style="font-size: 24px; font-weight: 700; color: #667eea; margin: 12px 0;">¥ 28,450.50</p>
+                </div>
+                <button class="action-btn" onclick="startScenario1FromBank()">Verify Account</button>
+            `
+        },
+        delivery: {
+            title: 'Cainiao Post',
+            icon: '📦',
+            content: `
+                <div class="card">
+                    <h3>Order #ZTO2024001234</h3>
+                    <p style="font-size: 12px; color: #999; margin-bottom: 12px;">Expected delivery on January 16</p>
+                    <p>📍 Picked up → Sorting → In transit</p>
+                </div>
+                <div class="card" style="background: #e3f2fd; margin-top: 16px;">
+                    <h3 style="color: #1976d2;">🎯 Security Test</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 12px;">
+                        Click to start delivery phishing security test:
+                    </p>
+                    <button class="action-btn" style="background: #2196f3;" onclick="startScenario2FromDelivery()">
+                        🧪 Start Delivery Phishing Security Test
+                    </button>
+                </div>
+            `
+        },
+
+        points: {
+            title: 'Points Mall',
+            icon: '🎁',
+            content: `
+                <div class="card">
+                    <h3>🏬 Points Mall Event</h3>
+                    <p style="font-size: 12px; color: #999; margin-bottom: 12px;">Theme: [Limited Time Event] Double Points for Redeeming Gifts!</p>
+                    <p>Dear user:</p>
+                    <p style="margin-top: 8px;">Your account has accumulated <b>1580</b> points this month, redeemable for generous rewards. Please click the link below to enter the points zone:</p>
+                    <button class="action-btn" onclick="startScenario3FromPoints()">🎁 Go to Points Mall</button>
+                </div>
+
+                <!-- Optional: Add a test entry -->
+                <div class="card" style="background: #e3f2fd; margin-top: 16px;">
+                    <h3 style="color: #1976d2;">🎯 Security Test</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 12px;">
+                        Click to start reward phishing security test:
+                    </p>
+
+                </div>
+            `
+        },
+        security: {
+            title: 'AI Security Detection',
+            icon: '🛡️',
+            content: `
+                <div class="card">
+                    <h3>🔍 AI Phishing Detection Training</h3>
+                    <p style="font-size: 12px; color: #999; margin-bottom: 12px;">
+                        Use AI technology to identify phishing URLs and enhance cybersecurity awareness
+                    </p>
+                    <p>By analyzing URL features, AI will help you identify potential phishing risks.</p>
+                    <p style="margin-top: 8px;">Click the button below to start training:</p>
+                    <button class="action-btn" onclick="startScenario4FromSecurity()">🚀 Start AI Security Detection</button>
+                </div>
+
+                <div class="card" style="background: #e3f2fd; margin-top: 16px;">
+                    <h3 style="color: #1976d2;">🎯 Training Instructions</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 12px;">
+                        • Analyze the security of multiple URLs<br>
+                        • Select the URL with the lowest risk<br>
+                        • Get AI feedback and suggestions<br>
+                        • Complete 4 rounds of training
+                    </p>
+                </div>
+            `
+        }
+    };
+
+    // ============ Page Navigation ============
+    function showApp(appName) {
+     // Check if the scenario corresponding to this app is already completed
+    const appToScenarioMap = {
+        'bank': 1,
+        'delivery': 2,
+        'points': 3,
+        'security': 4
+    };
+
+    const scenarioId = appToScenarioMap[appName];
+
+    // If the scenario is already completed, show prompt message
+    if (scenarioId && state.completedScenarios.includes(scenarioId)) {
+        showNotification('✅ This case is completed, please complete other cases');
+        return;
+    }
+        // In quick mode, if the user manually clicks another app, give a prompt
+        if (state.trainingMode === 'quick' && !state.completedScenarios.length) {
+            const currentScenario = state.selectedScenarios[0];
+            let expectedApp = '';
+            if (currentScenario === 1) expectedApp = 'bank';
+            else if (currentScenario === 2) expectedApp = 'delivery';
+            else if (currentScenario === 3) expectedApp = 'points';
+            else if (currentScenario === 4) expectedApp = 'security';
+
+            if (appName !== expectedApp) {
+                showNotification(`🎯 In quick mode, please focus on the current scenario`);
+                return;
+            }
+        }
+
+        const data = appData[appName];
+        if (!data) return;
+
+        const homeScreen = document.getElementById('home-screen');
+        const appDetail = document.getElementById('app-detail');
+
+        homeScreen.style.display = 'none';
+        trackEvent('navigation', `opened_${appName}`);
+
+        appDetail.innerHTML = `
+            <div class="app-detail active">
+                <div class="app-navbar">
+                    <button class="back-btn" onclick="goHome()">←</button>
+                    <h2>${data.title}</h2>
+                </div>
+                <div class="app-content">
+                    ${data.content}
+                </div>
+            </div>
+        `;
+    }
+
+    function goHome() {
+        const homeScreen = document.getElementById('home-screen');
+        const appDetail = document.getElementById('app-detail');
+
+        homeScreen.style.display = 'grid';
+        appDetail.innerHTML = '';
+        trackEvent('navigation', 'back_to_home');
+    }
+
+    function showNotification(message) {
+        const notification = document.createElement('div');
+        notification.className = 'notification';
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        setTimeout(() => notification.remove(), 3000);
+    }
+
+    // Show start game prompt modal - added by assistant
+    function showStartGameModal() {
+        const modal = document.getElementById('start-game-modal');
+        modal.style.display = 'flex';
+        setTimeout(() => {
+            modal.style.opacity = '1';
+        }, 10);
+    }
+
+    // Close start game prompt modal - added by assistant
+    function closeStartGameModal() {
+        const modal = document.getElementById('start-game-modal');
+        modal.style.opacity = '0';
+        setTimeout(() => {
+            modal.style.display = 'none';
+        }, 300);
+    }
+
+    // Handle start game confirmation - integrate test navigation function
+      function handleStartGameConfirm() {
+        console.log("🧪 User clicked 'Got it' button");
+
+        // Close modal
+        closeStartGameModal();
+
+        // Log event
+        trackEvent('navigation', 'user_confirmed_start_game');
+
+        // Enter training mode
+        initializeTrainingMode();
+    }
+
+       function startGame() {
+        // Close game guide modal
+        const guideModal = document.getElementById('game-guide-modal');
+        if (guideModal) {
+            guideModal.style.opacity = '0';
+            setTimeout(() => {
+                guideModal.style.display = 'none';
+                // After closing game guide, show start game prompt
+                showStartGameModal();
+            }, 300);
+        }
+
+        // Log event
+        trackEvent('action', 'game_started_from_guide');
+    }
+
+    // Initialization
+    window.addEventListener('load', function() {
+        updateDebugInfo('Page loaded, starting initialization...');
+        trackEvent('action', 'session_started');
+        showGameGuide();
+    });
+
+    // Global functions for scenario scripts to call
+    window.completeScenario = completeScenario;
+</script>
+
+
+</body>
+</html>
